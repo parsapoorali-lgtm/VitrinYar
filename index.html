@@ -159,6 +159,7 @@ label{color:#77715f}
 .auth-error{color:#b94b50}
 .empty{color:#827b6d}.image-preview{background:#f7f3eb}
 @media(max-width:700px){.sidebar{background:linear-gradient(90deg,#101b2d,#1a2c43)}.nav button.active,.nav button:hover{border-right:0;border-bottom:2px solid #d2ad60}.main{padding:14px}}
+.sales-chart{display:flex;align-items:end;gap:10px;min-height:190px;padding:18px 8px 4px;border-bottom:1px solid var(--line)}.sales-bar{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:end;height:170px;gap:7px}.sales-bar i{display:block;width:100%;min-height:3px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#d9bb75,#9c742e)}.sales-bar small{font-size:10px;color:var(--muted);white-space:nowrap}.sales-bar b{font-size:10px;overflow:hidden;text-overflow:ellipsis}.alert-item{padding:10px 12px;margin:7px 0;border-radius:10px;background:#fbf3e3;border:1px solid #ead9b7;color:#75571f}.positive{color:#24795b}.negative{color:#b94b50}@media(max-width:700px){.sales-chart{gap:5px}.sales-bar small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -185,12 +186,16 @@ label{color:#77715f}
 
 <div id="appRoot" class="app">
 <aside class="sidebar">
-  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v11</small></div>
+  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v12</small></div>
   <div class="nav-title">مدیریت فروشگاه</div>
   <div class="nav">
     <button class="active" data-page="dashboard">▦ داشبورد</button>
     <button data-page="products">▣ محصولات</button>
     <button data-page="orders">▤ سفارش‌ها</button>
+     <button data-page="reports">▥ گزارش‌ها</button>
+     <button data-page="marketing">٪ تخفیف‌ها</button>
+     <button data-page="expenses">◉ هزینه‌ها</button>
+     <button data-page="customers">♙ مشتریان</button>
     <button data-page="shop">◈ ویترین فروشگاه</button>
     <button data-page="assistant">✦ دستیار فروش</button>
     <button data-page="support">☏ پشتیبانی</button>
@@ -215,12 +220,16 @@ label{color:#77715f}
       <div class="stat"><small>تعداد سفارش‌ها</small><strong id="statOrders">۰</strong></div>
       <div class="stat"><small>سفارش‌های در انتظار</small><strong id="statPending">۰</strong></div>
       <div class="stat"><small>موجودی کم</small><strong id="statLow">۰</strong></div>
+      <div class="stat"><small>فروش ثبت‌شده</small><strong id="statRevenue">۰</strong></div>
+      <div class="stat"><small>سود تقریبی</small><strong id="statProfit">۰</strong></div>
+      <div class="stat"><small>تعداد مشتریان</small><strong id="statCustomers">۰</strong></div>
     </div>
     <div class="panel" style="margin-top:17px">
       <h3>خلاصه وضعیت فروشگاه</h3><p id="dashboardText" class="muted">هنوز اطلاعاتی ثبت نشده است.</p>
       <div class="row"><button onclick="showPage('products')">مدیریت محصولات</button><button class="secondary" onclick="showPage('orders')">مشاهده سفارش‌ها</button></div>
     </div>
     <div class="panel"><h3>آخرین سفارش‌ها</h3><div id="recentOrders"></div></div>
+    <div class="panel"><h3>یادآورها و هشدارها</h3><div id="dashboardAlerts" class="muted">همه‌چیز مرتب است.</div></div>
   </section>
 
   <section id="page-products" class="page">
@@ -228,7 +237,8 @@ label{color:#77715f}
       <h3 id="productFormTitle">افزودن محصول جدید</h3><input type="hidden" id="editProductId">
       <div class="form-grid">
         <div><label>نام محصول</label><input id="pName" placeholder="مثلاً کفش ورزشی"></div>
-        <div><label>قیمت (تومان)</label><input id="pPrice" type="number" min="0" placeholder="مثلاً 850000"></div>
+        <div><label>قیمت فروش (تومان)</label><input id="pPrice" type="number" min="0" placeholder="مثلاً 850000"></div>
+        <div><label>قیمت خرید / بهای تمام‌شده (تومان)</label><input id="pCost" type="number" min="0" placeholder="مثلاً 500000"></div>
         <div><label>دسته‌بندی</label><input id="pCategory" placeholder="مثلاً پوشاک"></div>
         <div><label>موجودی</label><input id="pStock" type="number" min="0" placeholder="مثلاً 12"></div>
         <div><label>درصد تخفیف</label><input id="pDiscount" type="number" min="0" max="100" value="0"></div>
@@ -250,8 +260,10 @@ label{color:#77715f}
     <div class="panel"><h3>ثبت سفارش آزمایشی</h3>
       <div class="form-grid">
         <div><label>نام مشتری</label><input id="oCustomer" placeholder="نام مشتری"></div>
+        <div><label>شماره تماس (اختیاری)</label><input id="oPhone" inputmode="tel" placeholder="شماره تماس مشتری"></div>
         <div><label>محصول</label><select id="oProduct"></select></div>
         <div><label>تعداد</label><input id="oQuantity" type="number" min="1" value="1"></div>
+        <div><label>کد تخفیف (اختیاری)</label><input id="oCoupon" placeholder="مثلاً OFF10"></div>
       </div>
       <button style="margin-top:12px" onclick="addOrder()">ثبت سفارش</button>
     </div>
@@ -317,6 +329,22 @@ label{color:#77715f}
     </div>
   </section>
 
+  <section id="page-reports" class="page">
+    <div class="grid"><div class="stat"><small>فروش این ماه</small><strong id="reportMonthSales">۰</strong></div><div class="stat"><small>تعداد سفارش این ماه</small><strong id="reportMonthOrders">۰</strong></div><div class="stat"><small>هزینه ثبت‌شده</small><strong id="reportExpenses">۰</strong></div><div class="stat"><small>سود تقریبی کل</small><strong id="reportNetProfit">۰</strong></div></div>
+    <div class="panel" style="margin-top:16px"><h3>روند فروش شش ماه اخیر</h3><div id="salesChart" class="sales-chart"></div></div>
+    <div class="panel"><h3>خلاصه عملکرد</h3><div id="reportSummary"></div></div>
+  </section>
+  <section id="page-marketing" class="page">
+    <div class="panel"><h3>ساخت کد تخفیف</h3><div class="form-grid"><div><label>کد تخفیف</label><input id="couponCode" maxlength="20" placeholder="مثلاً OFF10"></div><div><label>نوع تخفیف</label><select id="couponType"><option value="percent">درصدی</option><option value="fixed">مبلغ ثابت (تومان)</option></select></div><div><label>مقدار تخفیف</label><input id="couponValue" type="number" min="1" placeholder="مثلاً 10"></div><div><label>حداقل مبلغ سفارش (تومان)</label><input id="couponMin" type="number" min="0" value="0"></div></div><button style="margin-top:12px" onclick="addCoupon()">ساخت کد تخفیف</button></div>
+    <div class="panel"><h3>کدهای تخفیف فعال</h3><div id="couponsTable"></div></div>
+  </section>
+  <section id="page-expenses" class="page">
+    <div class="panel"><h3>ثبت هزینه جدید</h3><div class="form-grid"><div><label>عنوان هزینه</label><input id="expenseTitle" placeholder="مثلاً بسته‌بندی یا تبلیغات"></div><div><label>دسته‌بندی</label><select id="expenseCategory"><option>خرید کالا</option><option>ارسال</option><option>بسته‌بندی</option><option>تبلیغات</option><option>حقوق</option><option>قبوض</option><option>سایر</option></select></div><div><label>مبلغ (تومان)</label><input id="expenseAmount" type="number" min="1" placeholder="مبلغ هزینه"></div><div><label>تاریخ</label><input id="expenseDate" type="date"></div></div><label>توضیحات (اختیاری)</label><textarea id="expenseNote" placeholder="توضیح کوتاه"></textarea><button style="margin-top:12px" onclick="addExpense()">ثبت هزینه</button></div>
+    <div class="panel"><h3>فهرست هزینه‌ها</h3><div id="expensesTable"></div></div>
+  </section>
+  <section id="page-customers" class="page">
+    <div class="panel"><h3>باشگاه مشتریان</h3><p class="muted">مشتریان از روی سفارش‌هایی که ثبت می‌کنی به‌صورت خودکار شناسایی می‌شوند.</p><div id="customersTable"></div></div>
+  </section>
   <section id="page-settings" class="page">
     <div class="panel"><h3>تنظیمات فروشگاه</h3>
       <label>نام فروشگاه</label><input id="sName">
@@ -332,7 +360,7 @@ label{color:#77715f}
       </div>
       <p class="notice" style="margin-top:15px">اطلاعات این برنامه فقط در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً فایل پشتیبان بگیر.</p>
     </div>
-    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۱۱ — طراحی سرمه‌ای و طلایی؛ امکانات و ساختار ذخیره‌سازی نسخه ۱۰ حفظ شده است.</p></div>
+    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۱۲ — گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
   </section>
 </main>
 </div>
@@ -486,21 +514,22 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 function defaultWorkspace(){
  const id=uid();
- return {version:9,activeStoreId:id,role:"manager",stores:[{
+ return {version:10,activeStoreId:id,role:"manager",stores:[{
   id,name:"فروشگاه من",
   settings:{name:"فروشگاه من",description:"به فروشگاه ما خوش آمدید.",shipping:"ارسال سفارش‌ها طبق هماهنگی با مشتری انجام می‌شود.",returns:"برای مرجوعی با پشتیبانی تماس بگیرید."},
-  products:[],orders:[],tickets:[]
+  products:[],orders:[],tickets:[],expenses:[],coupons:[]
  }]};
 }
 function normalizeWorkspace(data){
  if(!data||!Array.isArray(data.stores))return null;
- data.version=9;data.role=data.role==="staff"?"staff":"manager";
+ data.version=10;data.role=data.role==="staff"?"staff":"manager";
  data.stores=data.stores.map(s=>({
   id:s.id||uid(),name:s.name||s.settings?.name||"فروشگاه",
   settings:{name:s.settings?.name||s.name||"فروشگاه",description:s.settings?.description||"",shipping:s.settings?.shipping||"",returns:s.settings?.returns||""},
-  products:Array.isArray(s.products)?s.products.map(p=>({...p,id:p.id||uid(),price:Number(p.price)||0,stock:Number(p.stock)||0,discount:Number(p.discount)||0,image:p.image||""})):[],
+  products:Array.isArray(s.products)?s.products.map(p=>({...p,id:p.id||uid(),price:Number(p.price)||0,cost:Number(p.cost)||0,stock:Number(p.stock)||0,discount:Number(p.discount)||0,image:p.image||""})):[],
   orders:Array.isArray(s.orders)?s.orders.map(o=>({...o,id:o.id||uid(),quantity:Number(o.quantity)||1,total:Number(o.total)||0,status:o.status||"در انتظار"})):[],
-  tickets:Array.isArray(s.tickets)?s.tickets.map(t=>({...t,id:t.id||uid(),messages:Array.isArray(t.messages)?t.messages:[],status:["new","answered","closed"].includes(t.status)?t.status:"new"})):[]
+  tickets:Array.isArray(s.tickets)?s.tickets.map(t=>({...t,id:t.id||uid(),messages:Array.isArray(t.messages)?t.messages:[],status:["new","answered","closed"].includes(t.status)?t.status:"new"})):[],
+  expenses:Array.isArray(s.expenses)?s.expenses:[],coupons:Array.isArray(s.coupons)?s.coupons:[]
  }));
  if(!data.stores.length)return null;
  if(!data.stores.some(s=>s.id===data.activeStoreId))data.activeStoreId=data.stores[0].id;
@@ -545,7 +574,7 @@ function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const target=$("page-"+page);if(target)target.classList.add("active");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- const names={support:"پشتیبانی مشتریان",dashboard:"داشبورد",products:"مدیریت محصولات",orders:"مدیریت سفارش‌ها",shop:"ویترین فروشگاه","product-detail":"جزئیات محصول",assistant:"دستیار فروش",stores:"فروشگاه‌ها",settings:"تنظیمات"};
+ const names={support:"پشتیبانی مشتریان",reports:"گزارش‌ها",marketing:"کدهای تخفیف",expenses:"مدیریت هزینه‌ها",customers:"مشتریان",dashboard:"داشبورد",products:"مدیریت محصولات",orders:"مدیریت سفارش‌ها",shop:"ویترین فروشگاه","product-detail":"جزئیات محصول",assistant:"دستیار فروش",stores:"فروشگاه‌ها",settings:"تنظیمات"};
  $("pageTitle").textContent=names[page]||"VitrinYar";
  if(page==="dashboard")renderDashboard();
  if(page==="products")renderProducts();
@@ -553,6 +582,10 @@ function showPage(page){
  if(page==="shop")renderShop();
  if(page==="stores")renderStores();
  if(page==="support")renderTickets();
+  if(page==="reports")renderReports();
+  if(page==="marketing")renderCoupons();
+  if(page==="expenses")renderExpenses();
+  if(page==="customers")renderCustomers();
  if(page==="settings")fillSettings();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
@@ -561,19 +594,21 @@ function refreshHeader(){
  $("roleLabel").textContent="نقش: "+(workspace.role==="manager"?"مدیر":"کارمند");
  $("roleSelect").value=workspace.role;
 }
+function storeRevenue(s){return s.orders.filter(o=>o.status!=="لغو شده").reduce((n,o)=>n+Number(o.total||0),0);}
+function storeCost(s){return s.orders.filter(o=>o.status!=="لغو شده").reduce((n,o)=>n+Number(o.quantity||0)*Number(s.products.find(p=>p.id===o.productId)?.cost||0),0);}
+function storeProfit(s){return storeRevenue(s)-storeCost(s)-s.expenses.reduce((n,e)=>n+Number(e.amount||0),0);}
+function customerRecords(s){const map=new Map();s.orders.filter(o=>o.status!=="لغو شده").forEach(o=>{const key=(o.phone||o.customer||"").trim().toLowerCase();if(!key)return;const c=map.get(key)||{name:o.customer,phone:o.phone||"",orders:0,total:0,last:o.date};c.orders++;c.total+=Number(o.total||0);if(!c.last||new Date(o.date)>new Date(c.last))c.last=o.date;map.set(key,c);});return [...map.values()].sort((a,b)=>b.total-a.total);}
 function renderDashboard(){
  const s=activeStore(),pending=s.orders.filter(o=>o.status==="در انتظار").length,low=s.products.filter(p=>Number(p.stock)<=3).length;
- $("statProducts").textContent=s.products.length.toLocaleString("fa-IR");
- $("statOrders").textContent=s.orders.length.toLocaleString("fa-IR");
- $("statPending").textContent=pending.toLocaleString("fa-IR");
- $("statLow").textContent=low.toLocaleString("fa-IR");
- $("dashboardText").textContent=`در فروشگاه «${s.settings.name}» تعداد ${s.products.length} محصول و ${s.orders.length} سفارش ثبت شده است.`;
- const recent=s.orders.slice().reverse().slice(0,5);
- $("recentOrders").innerHTML=recent.length?ordersTable(recent,false):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+ $("statProducts").textContent=s.products.length.toLocaleString("fa-IR");$("statOrders").textContent=s.orders.length.toLocaleString("fa-IR");$("statPending").textContent=pending.toLocaleString("fa-IR");$("statLow").textContent=low.toLocaleString("fa-IR");
+ $("statRevenue").textContent=money(storeRevenue(s));$("statProfit").textContent=money(storeProfit(s));$("statCustomers").textContent=customerRecords(s).length.toLocaleString("fa-IR");
+ $("dashboardText").textContent=`در فروشگاه «${s.settings.name}» تعداد ${s.products.length} محصول و ${s.orders.length} سفارش ثبت شده است. فروش ثبت‌شده ${money(storeRevenue(s))} و سود تقریبی ${money(storeProfit(s))} است.`;
+ const recent=s.orders.slice().reverse().slice(0,5);$("recentOrders").innerHTML=recent.length?ordersTable(recent,false):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+ const alerts=[];if(low)alerts.push(`<div class="alert-item">⚠️ ${low} محصول موجودی کم (۳ عدد یا کمتر) دارند.</div>`);if(pending)alerts.push(`<div class="alert-item">📦 ${pending} سفارش در انتظار بررسی هستند.</div>`);if(!s.products.length)alerts.push('<div class="alert-item">برای شروع، اولین محصولت را ثبت کن.</div>');$("dashboardAlerts").innerHTML=alerts.join("")||'<div class="positive">✓ هشدار مهمی وجود ندارد.</div>';
 }
 function resetProductForm(){
  $("editProductId").value="";
- ["pName","pPrice","pCategory","pStock","pDescription"].forEach(id=>$(id).value="");
+ ["pName","pPrice","pCost","pCategory","pStock","pDescription"].forEach(id=>$(id).value="");
  $("pDiscount").value="0";$("pImage").value="";selectedImageData=null;
  $("imagePreview").classList.add("hidden");
  $("productFormTitle").textContent="افزودن محصول جدید";
@@ -605,13 +640,13 @@ function saveProduct(){
  if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("نام، قیمت و موجودی را درست وارد کن.");return;}
  if(discount<0||discount>100){alert("درصد تخفیف باید بین صفر تا صد باشد.");return;}
  const s=activeStore(),id=$("editProductId").value,old=s.products.find(p=>p.id===id);
- const p={id:id||uid(),name,price,stock,category:$("pCategory").value.trim()||"عمومی",discount,description:$("pDescription").value.trim(),image:selectedImageData||old?.image||""};
+ const p={id:id||uid(),name,price,cost:Number($("pCost").value)||0,stock,category:$("pCategory").value.trim()||"عمومی",discount,description:$("pDescription").value.trim(),image:selectedImageData||old?.image||""};
  if(old)Object.assign(old,p);else s.products.push(p);
  saveData();resetProductForm();renderProducts();renderDashboard();renderShop();alert("محصول ذخیره شد.");
 }
 function editProduct(id){
  const p=activeStore().products.find(x=>x.id===id);if(!p)return;
- $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;
+ $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pCost").value=p.cost||0;
  $("pCategory").value=p.category||"";$("pStock").value=p.stock;$("pDiscount").value=p.discount||0;
  $("pDescription").value=p.description||"";selectedImageData=null;
  if(p.image){$("imagePreview").src=p.image;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");
@@ -682,14 +717,16 @@ function renderOrders(){
  $("oProduct").innerHTML=products.length?products.map(p=>`<option value="${p.id}">${esc(p.name)} — موجودی ${p.stock}</option>`).join(""):'<option value="">محصولی وجود ندارد</option>';
  $("ordersTable").innerHTML=activeStore().orders.length?ordersTable(activeStore().orders.slice().reverse()):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
 }
+function findCoupon(code){return activeStore().coupons.find(c=>c.code.toLowerCase()===String(code||"").trim().toLowerCase()&&c.active!==false);}
 function addOrder(){
- const s=activeStore(),p=s.products.find(x=>x.id===$("oProduct").value),qty=Number($("oQuantity").value),customer=$("oCustomer").value.trim();
+ const s=activeStore(),p=s.products.find(x=>x.id===$("oProduct").value),qty=Number($("oQuantity").value),customer=$("oCustomer").value.trim(),phone=$("oPhone").value.trim(),couponCode=$("oCoupon").value.trim();
  if(workspace.role!=="manager")return alert("ثبت سفارش در این حالت نمایشی غیرفعال است.");
- if(!p||!customer||!Number.isInteger(qty)||qty<1)return alert("نام مشتری، محصول و تعداد معتبر وارد کن.");
- if(qty>p.stock)return alert("موجودی محصول کافی نیست.");
- p.stock-=qty;
- s.orders.push({id:uid(),customer,productId:p.id,productName:p.name,quantity:qty,unitPrice:finalPrice(p),total:finalPrice(p)*qty,status:"در انتظار",date:new Date().toISOString()});
- $("oCustomer").value="";$("oQuantity").value="1";saveData();renderOrders();renderProducts();renderDashboard();renderShop();
+ if(!p||!customer||!Number.isInteger(qty)||qty<1)return alert("نام مشتری، محصول و تعداد معتبر وارد کن.");if(qty>p.stock)return alert("موجودی محصول کافی نیست.");
+ const subtotal=finalPrice(p)*qty;let discount=0,coupon=null;
+ if(couponCode){coupon=findCoupon(couponCode);if(!coupon)return alert("کد تخفیف معتبر یا فعال نیست.");if(subtotal<Number(coupon.min||0))return alert("مبلغ سفارش به حداقل مبلغ لازم برای این کد تخفیف نمی‌رسد.");discount=coupon.type==="percent"?Math.round(subtotal*Math.min(100,Number(coupon.value))/100):Math.min(subtotal,Number(coupon.value));}
+ const total=Math.max(0,subtotal-discount);p.stock-=qty;
+ s.orders.push({id:uid(),customer,phone,productId:p.id,productName:p.name,quantity:qty,unitPrice:finalPrice(p),subtotal,discount,couponCode:coupon?.code||"",total,status:"در انتظار",date:new Date().toISOString()});
+ $("oCustomer").value="";$("oPhone").value="";$("oCoupon").value="";$("oQuantity").value="1";saveData();renderOrders();renderProducts();renderDashboard();renderShop();alert(`سفارش ثبت شد. مبلغ نهایی: ${money(total)}${discount?" | تخفیف: "+money(discount):""}`);
 }
 function changeOrderStatus(id,status){
  if(workspace.role!=="manager"){alert("این عملیات فقط برای مدیر فعال است.");renderOrders();return;}
@@ -717,7 +754,7 @@ function saveSettings(){
 function addStore(){
  const name=$("newStoreName").value.trim();if(!name)return alert("نام فروشگاه را وارد کن.");
  const id=uid();
- workspace.stores.push({id,name,settings:{name,description:"به فروشگاه ما خوش آمدید.",shipping:"",returns:""},products:[],orders:[],tickets:[]});
+ workspace.stores.push({id,name,settings:{name,description:"به فروشگاه ما خوش آمدید.",shipping:"",returns:""},products:[],orders:[],tickets:[],expenses:[],coupons:[]});
  workspace.activeStoreId=id;$("newStoreName").value="";saveData();refreshHeader();renderStores();showPage("dashboard");
 }
 function renderStores(){
@@ -783,10 +820,26 @@ function loadCustomerTicket(){
 }
 function customerReplyTicket(id){const t=activeTickets().find(x=>x.id===id),field=$("customerReply"),msg=field?.value.trim();if(!t||!msg)return alert("متن پیام را بنویس.");const now=new Date().toISOString();t.messages.push({id:uid(),sender:"customer",text:msg,createdAt:now,readByManager:false,readByCustomer:true});t.status="new";t.updatedAt=now;saveData();loadCustomerTicket();renderTickets();}
 
+function renderReports(){
+ const s=activeStore(),now=new Date(),monthOrders=s.orders.filter(o=>o.status!=="لغو شده"&&new Date(o.date).getMonth()===now.getMonth()&&new Date(o.date).getFullYear()===now.getFullYear());
+ $("reportMonthSales").textContent=money(monthOrders.reduce((n,o)=>n+Number(o.total||0),0));$("reportMonthOrders").textContent=monthOrders.length.toLocaleString("fa-IR");$("reportExpenses").textContent=money(s.expenses.reduce((n,e)=>n+Number(e.amount||0),0));$("reportNetProfit").textContent=money(storeProfit(s));
+ const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),sum=s.orders.filter(o=>o.status!=="لغو شده"&&new Date(o.date).getMonth()===d.getMonth()&&new Date(o.date).getFullYear()===d.getFullYear()).reduce((n,o)=>n+Number(o.total||0),0);months.push({label:d.toLocaleDateString("fa-IR",{month:"short"}),sum});}
+ const max=Math.max(1,...months.map(x=>x.sum));$("salesChart").innerHTML=months.map(x=>`<div class="sales-bar"><b>${x.sum?money(x.sum):"۰"}</b><i style="height:${Math.max(3,x.sum/max*125)}px"></i><small>${x.label}</small></div>`).join("");
+ $("reportSummary").innerHTML=`<p>تعداد کل سفارش‌ها: <b>${s.orders.length.toLocaleString("fa-IR")}</b></p><p>فروش بدون سفارش‌های لغوشده: <b>${money(storeRevenue(s))}</b></p><p>بهای تمام‌شده کالاهای فروخته‌شده (بر اساس قیمت خرید ثبت‌شده): <b>${money(storeCost(s))}</b></p><p>هزینه‌های جانبی ثبت‌شده: <b>${money(s.expenses.reduce((n,e)=>n+Number(e.amount||0),0))}</b></p><p>سود تقریبی: <b class="${storeProfit(s)>=0?"positive":"negative"}">${money(storeProfit(s))}</b></p><p class="muted">این گزارش محلی و تقریبی است؛ مالیات، کارمزد درگاه، مرجوعی و هزینه‌های ثبت‌نشده در آن لحاظ نمی‌شوند.</p>`;
+}
+function addCoupon(){const code=$("couponCode").value.trim().toUpperCase().replace(/\s+/g,""),type=$("couponType").value,value=Number($("couponValue").value),min=Number($("couponMin").value)||0;if(!/^[A-Z0-9_-]{3,20}$/.test(code))return alert("کد باید ۳ تا ۲۰ حرف انگلیسی، عدد یا خط تیره باشد.");if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100))return alert("مقدار تخفیف معتبر نیست.");const s=activeStore();if(s.coupons.some(c=>c.code.toLowerCase()===code.toLowerCase()))return alert("این کد قبلاً ساخته شده است.");s.coupons.unshift({id:uid(),code,type,value,min,active:true,createdAt:new Date().toISOString()});saveData();$("couponCode").value="";$("couponValue").value="";renderCoupons();alert("کد تخفیف ساخته شد.");}
+function renderCoupons(){const items=activeStore().coupons;$("couponsTable").innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>کد</th><th>تخفیف</th><th>حداقل سفارش</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${items.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==="percent"?Number(c.value)+"٪":money(c.value)}</td><td>${money(c.min||0)}</td><td>${c.active===false?"غیرفعال":"فعال"}</td><td><button class="small secondary" onclick="toggleCoupon('${c.id}')">${c.active===false?"فعال‌سازی":"غیرفعال‌سازی"}</button> <button class="small danger" onclick="deleteCoupon('${c.id}')">حذف</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">هنوز کد تخفیفی نساخته‌ای.</div>';}
+function toggleCoupon(id){const c=activeStore().coupons.find(x=>x.id===id);if(!c)return;c.active=c.active===false;saveData();renderCoupons();}
+function deleteCoupon(id){if(!confirm("این کد تخفیف حذف شود؟"))return;const s=activeStore();s.coupons=s.coupons.filter(c=>c.id!==id);saveData();renderCoupons();}
+function addExpense(){const title=$("expenseTitle").value.trim(),amount=Number($("expenseAmount").value),category=$("expenseCategory").value,date=$("expenseDate").value||new Date().toISOString().slice(0,10),note=$("expenseNote").value.trim();if(!title||!Number.isFinite(amount)||amount<=0)return alert("عنوان و مبلغ معتبر وارد کن.");activeStore().expenses.unshift({id:uid(),title,amount,category,date,note});saveData();$("expenseTitle").value="";$("expenseAmount").value="";$("expenseNote").value="";renderExpenses();renderDashboard();alert("هزینه ثبت شد.");}
+function renderExpenses(){const items=activeStore().expenses;$("expensesTable").innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>عنوان</th><th>دسته</th><th>تاریخ</th><th>مبلغ</th><th>عملیات</th></tr></thead><tbody>${items.map(e=>`<tr><td>${esc(e.title)}<div class="muted">${esc(e.note||"")}</div></td><td>${esc(e.category||"سایر")}</td><td>${esc(e.date||"")}</td><td>${money(e.amount)}</td><td><button class="small danger" onclick="deleteExpense('${e.id}')">حذف</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';}
+function deleteExpense(id){if(!confirm("این هزینه حذف شود؟"))return;const s=activeStore();s.expenses=s.expenses.filter(e=>e.id!==id);saveData();renderExpenses();renderDashboard();}
+function renderCustomers(){const items=customerRecords(activeStore());$("customersTable").innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>مشتری</th><th>شماره تماس</th><th>تعداد سفارش</th><th>مجموع خرید</th><th>آخرین سفارش</th></tr></thead><tbody>${items.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"ثبت نشده")}</td><td>${c.orders.toLocaleString("fa-IR")}</td><td>${money(c.total)}</td><td>${c.last?new Date(c.last).toLocaleDateString("fa-IR"):"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">با ثبت سفارش‌ها، مشتریانت اینجا نمایش داده می‌شوند.</div>';}
+
 function exportBackup(){
- const blob=new Blob([JSON.stringify(workspace,null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"VitrinYar",version:12,exportedAt:new Date().toISOString(),workspace},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VitrinYar-backup-v11.json";a.click();URL.revokeObjectURL(url);
+ a.href=url;a.download="VitrinYar-backup-v12.json";a.click();URL.revokeObjectURL(url);
 }
 function importBackup(event){
  const file=event.target.files?.[0];if(!file)return;
@@ -804,6 +857,7 @@ function importBackup(event){
 }
 // اطلاعات فروشگاه فقط پس از ورود حساب خوانده می‌شود؛ در شروع صفحه چیزی بازنویسی نمی‌شود.
 setAuthMode("login");
+if($("expenseDate"))$("expenseDate").value=new Date().toISOString().slice(0,10);
 </script>
 </body>
 </html>
