@@ -228,7 +228,7 @@ img,video,canvas,svg{max-width:100%;}
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
     <div class="auth-brand">Vitrin<span>Yar</span></div>
-    <p class="muted" style="text-align:center">ورود به پنل مدیریت فروشگاه</p>
+    <p class="muted" style="text-align:center">ورود به حساب ویترین‌یار</p>
     <div class="auth-tabs"><button id="loginTab" onclick="setAuthMode('login')">ورود</button><button id="registerTab" class="inactive" onclick="setAuthMode('register')">ثبت‌نام</button></div>
     <div id="authLogin">
       <label>نام کاربری</label><input id="loginUser" autocomplete="username" placeholder="نام کاربری">
@@ -236,7 +236,7 @@ img,video,canvas,svg{max-width:100%;}
       <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
     </div>
     <div id="authRegister" class="hidden">
-      <label>نوع حساب</label><select id="registerAccountType"><option value="customer" selected>مشتری — ورود به پنل مشتری</option><option value="manager">مدیر فروشگاه — ورود به پنل مدیریت</option></select>
+      <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط برای مشتریان فعال است. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
       <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
       <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
       <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
@@ -541,7 +541,8 @@ async function registerAccount(){
   try{
     const accounts=readAccounts();
     if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){error.textContent="این نام کاربری قبلاً ساخته شده است.";return;}
-    const account={username,passwordHash:await passwordDigest(pass),accountType:$("registerAccountType")?.value==="customer"?"customer":"manager",createdAt:new Date().toISOString()};
+    // ثبت‌نام عمومی همیشه مشتری می‌سازد؛ نوع مدیر فقط برای حساب‌های مدیریتی از قبل موجود/مهاجرت‌یافته است.
+    const account={username,passwordHash:await passwordDigest(pass),accountType:"customer",createdAt:new Date().toISOString()};
     accounts.push(account);
     writeAccounts(accounts);
     enterApp(account);
