@@ -169,6 +169,7 @@ img,video,canvas,svg{max-width:100%;}
 .app,.main,.page,.panel,.detail-card{max-width:100%;}
 .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
 .table-wrap table{min-width:560px;}
+.invoice-action-wrap{margin-top:7px}.invoice-action{white-space:nowrap;min-width:105px}
 @media (max-width:700px){
   html,body{overflow-x:hidden!important;}
   .app{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;}
@@ -771,7 +772,7 @@ function openProductDetail(id){
  showPage("product-detail");
 }
 function ordersTable(items,actions=true){
- return `<table><thead><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th>${actions?"<th>عملیات</th>":""}</tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.customer)}${o.phone?`<div class="muted">${esc(o.phone)}</div>`:""}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td>${actions?`<td><select aria-label="وضعیت سفارش" onchange="changeOrderStatus('${o.id}',this.value)"><option ${o.status==="در انتظار"?"selected":""}>در انتظار</option><option ${o.status==="ارسال شده"?"selected":""}>ارسال شده</option><option ${o.status==="تحویل شده"?"selected":""}>تحویل شده</option><option ${o.status==="لغو شده"?"selected":""}>لغو شده</option></select><button class="small secondary" onclick="printOrderInvoice('${o.id}')">فاکتور</button><button class="small danger" onclick="deleteOrder('${o.id}')">حذف</button></td>`:""}</tr>`).join("")}</tbody></table>`;
+ return `<table><thead><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th>${actions?"<th>عملیات</th>":""}</tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.customer)}${o.phone?`<div class="muted">${esc(o.phone)}</div>`:""}${actions?`<div class="invoice-action-wrap"><button type="button" class="small secondary invoice-action" onclick="printOrderInvoice('${o.id}')">چاپ فاکتور</button></div>`:""}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td>${actions?`<td><select aria-label="وضعیت سفارش" onchange="changeOrderStatus('${o.id}',this.value)"><option ${o.status==="در انتظار"?"selected":""}>در انتظار</option><option ${o.status==="ارسال شده"?"selected":""}>ارسال شده</option><option ${o.status==="تحویل شده"?"selected":""}>تحویل شده</option><option ${o.status==="لغو شده"?"selected":""}>لغو شده</option></select><button class="small danger" onclick="deleteOrder('${o.id}')">حذف</button></td>`:""}</tr>`).join("")}</tbody></table>`;
 }
 function renderOrders(){
  const products=activeStore().products;
