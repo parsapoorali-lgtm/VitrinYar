@@ -236,6 +236,7 @@ img,video,canvas,svg{max-width:100%;}
       <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
     </div>
     <div id="authRegister" class="hidden">
+      <label>نوع حساب</label><select id="registerAccountType"><option value="customer" selected>مشتری — ورود به پنل مشتری</option><option value="manager">مدیر فروشگاه — ورود به پنل مدیریت</option></select>
       <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
       <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
       <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
@@ -248,7 +249,7 @@ img,video,canvas,svg{max-width:100%;}
 
 <div id="appRoot" class="app">
 <aside class="sidebar">
-  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v12</small></div>
+  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v14</small></div>
   <div class="nav-title">مدیریت فروشگاه</div>
   <div class="nav">
     <button class="active" data-page="dashboard">▦ داشبورد</button>
@@ -422,9 +423,31 @@ img,video,canvas,svg{max-width:100%;}
       </div>
       <p class="notice" style="margin-top:15px">اطلاعات این برنامه فقط در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً فایل پشتیبان بگیر.</p>
     </div>
-    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۱۲ — گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
+    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۱۴ — پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
   </section>
 </main>
+</div>
+
+<div id="customerRoot" class="hidden" style="min-height:100vh;background:#f4f6fa;padding:18px;direction:rtl">
+  <div style="max-width:1100px;margin:auto">
+    <header class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div class="auth-brand" style="text-align:right">Vitrin<span>Yar</span></div><div class="muted">پنل مشتریان</div></div>
+      <div class="row"><span id="customerAccountLabel" class="muted"></span><button class="secondary small" onclick="logoutAccount()">خروج از حساب</button></div>
+    </header>
+    <nav class="panel row" style="margin-top:12px;flex-wrap:wrap">
+      <button onclick="showCustomerPage('shop')">ویترین فروشگاه</button>
+      <button class="secondary" onclick="showCustomerPage('orders')">سفارش‌های من</button>
+    </nav>
+    <section id="customer-shop-page" class="panel" style="margin-top:12px">
+      <h2 id="customerShopName">فروشگاه</h2><p id="customerShopDescription" class="muted"></p>
+      <div class="row" style="margin-bottom:14px"><input id="customerShopSearch" placeholder="جست‌وجوی محصول..." oninput="renderCustomerPortal()"></div>
+      <div id="customerProducts" class="product-grid"></div>
+    </section>
+    <section id="customer-orders-page" class="panel hidden" style="margin-top:12px">
+      <h2>سفارش‌های من</h2><div id="customerOrdersList"></div>
+    </section>
+    <p class="muted" style="text-align:center;padding:12px">این پنل نسخه آزمایشی است؛ سفارش‌ها فقط در همین مرورگر ذخیره می‌شوند.</p>
+  </div>
 </div>
 
 <script>
@@ -496,11 +519,18 @@ function enterApp(account){
   catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
   currentAccount=account;
   $("authScreen").classList.add("hidden");
+  if(account.accountType==="customer"){
+    $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
+    $("customerRoot").classList.remove("hidden");
+    $("customerAccountLabel").textContent="حساب: "+account.username;
+    showCustomerPage("shop");renderCustomerPortal();
+    return;
+  }
+  $("customerRoot").classList.add("hidden");
   $("appRoot").classList.remove("hidden");
   $("appRoot").classList.add("visible");
   $("accountLabel").textContent="حساب: "+account.username;
-  refreshHeader();
-  renderDashboard();
+  refreshHeader();renderDashboard();
 }
 async function registerAccount(){
   const username=$("registerUser").value.trim(),pass=$("registerPass").value,pass2=$("registerPass2").value;
@@ -511,7 +541,7 @@ async function registerAccount(){
   try{
     const accounts=readAccounts();
     if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){error.textContent="این نام کاربری قبلاً ساخته شده است.";return;}
-    const account={username,passwordHash:await passwordDigest(pass),createdAt:new Date().toISOString()};
+    const account={username,passwordHash:await passwordDigest(pass),accountType:$("registerAccountType")?.value==="customer"?"customer":"manager",createdAt:new Date().toISOString()};
     accounts.push(account);
     writeAccounts(accounts);
     enterApp(account);
@@ -543,6 +573,7 @@ async function loginAccount(){
     if(legacy){
       const migrated={
         username:legacy.username,
+        accountType:"manager",
         passwordHash:hash,
         createdAt:legacy.createdAt||legacy.created_at||new Date().toISOString(),
         ...(typeof legacy.id==="string"?{legacyId:legacy.id}:{}),
@@ -563,8 +594,40 @@ async function loginAccount(){
 }
 function logoutAccount(){
   if(!confirm("از حساب خارج می‌شوی؟"))return;
-  currentAccount=null;$("appRoot").classList.remove("visible");$("authScreen").classList.remove("hidden");
+  currentAccount=null;$("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");$("customerRoot").classList.add("hidden");$("authScreen").classList.remove("hidden");
   $("loginPass").value="";setAuthMode("login");
+}
+
+function showCustomerPage(page){
+ if(currentAccount?.accountType!=="customer")return;
+ $("customer-shop-page").classList.toggle("hidden",page!=="shop");
+ $("customer-orders-page").classList.toggle("hidden",page!=="orders");
+ if(page==="orders")renderCustomerOrders();
+}
+function renderCustomerPortal(){
+ if(!workspace||currentAccount?.accountType!=="customer")return;
+ const store=activeStore(),q=($("customerShopSearch")?.value||"").trim().toLowerCase();
+ $("customerShopName").textContent=store.settings.name||store.name;
+ $("customerShopDescription").textContent=store.settings.description||"به فروشگاه ما خوش آمدید.";
+ const products=store.products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q));
+ $("customerProducts").innerHTML=products.length?products.map(p=>`<article class="product-card"><div class="product-image">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'<div class="placeholder">▧</div>'}</div><div class="product-info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"عمومی")}</div><p class="price">${money(finalPrice(p))}${p.discount?` <span class="old-price">${money(p.price)}</span>`:""}</p><p class="muted">${esc(p.description||"")}</p><div class="muted">${Number(p.stock)>0?"موجودی: "+Number(p.stock):"ناموجود"}</div><div class="row" style="margin-top:10px"><input id="customerQty-${esc(p.id)}" type="number" min="1" max="${Math.max(1,Number(p.stock)||1)}" value="1" style="max-width:75px" aria-label="تعداد"><button class="small" ${Number(p.stock)<=0?"disabled":""} onclick="placeCustomerOrder('${esc(p.id)}')">ثبت سفارش</button></div></div></article>`).join(""):'<div class="empty">فعلاً محصولی برای نمایش وجود ندارد.</div>';
+}
+function placeCustomerOrder(productId){
+ if(currentAccount?.accountType!=="customer")return alert("این عملیات فقط در پنل مشتری فعال است.");
+ const store=activeStore(),product=store.products.find(p=>p.id===productId);if(!product)return;
+ const qty=Number($("customerQty-"+productId)?.value||1);
+ if(!Number.isInteger(qty)||qty<1)return alert("تعداد معتبر وارد کن.");
+ if(qty>Number(product.stock))return alert("موجودی کافی نیست.");
+ const total=finalPrice(product)*qty;
+ if(!confirm(`سفارش ${qty} عدد «${product.name}» با مبلغ ${money(total)} ثبت شود؟`))return;
+ product.stock-=qty;
+ store.orders.push({id:uid(),customer:currentAccount.username,customerAccount:currentAccount.username,phone:"",productId:product.id,productName:product.name,quantity:qty,unitPrice:finalPrice(product),subtotal:total,discount:0,total,status:"در انتظار",date:new Date().toISOString()});
+ saveData();renderCustomerPortal();alert("سفارش شما ثبت شد. از بخش «سفارش‌های من» می‌توانی وضعیت آن را ببینی.");
+}
+function renderCustomerOrders(){
+ if(currentAccount?.accountType!=="customer")return;
+ const own=activeStore().orders.filter(o=>o.customerAccount===currentAccount.username||(!o.customerAccount&&String(o.customer||"").toLowerCase()===currentAccount.username.toLowerCase())).slice().reverse();
+ $("customerOrdersList").innerHTML=own.length?`<div class="table-wrap"><table><thead><tr><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></thead><tbody>${own.map(o=>`<tr><td>${esc(o.productName)}</td><td>${Number(o.quantity)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td><td>${o.date?new Date(o.date).toLocaleDateString("fa-IR"):"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">هنوز سفارشی ثبت نکرده‌ای.</div>';
 }
 
 let workspace=null;
@@ -633,6 +696,7 @@ function saveData(){
 }
 function activeStore(){return workspace.stores.find(s=>s.id===workspace.activeStoreId)||workspace.stores[0];}
 function showPage(page){
+ if(currentAccount?.accountType==="customer"){alert("این بخش فقط برای مدیر فروشگاه است.");return;}
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const target=$("page-"+page);if(target)target.classList.add("active");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
