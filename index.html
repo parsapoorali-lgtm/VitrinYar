@@ -428,13 +428,47 @@ async function registerAccount(){
     if(currentAccount)alert("حساب ساخته شد. اطلاعات حساب در همین مرورگر ذخیره می‌شود.");
   }catch(e){error.textContent=e.message||"ساخت حساب انجام نشد.";}
 }
+function readLegacyAccounts(){
+  const raw=localStorage.getItem("vitrinyar_users_v10");
+  if(raw===null)return [];
+  const parsed=JSON.parse(raw);
+  if(!Array.isArray(parsed))throw new Error("ساختار حساب‌های قدیمی قابل خواندن نیست؛ اطلاعات آن‌ها دست‌نخورده باقی مانده است.");
+  return parsed.filter(a=>a&&typeof a.username==="string"&&typeof a.password==="string");
+}
 async function loginAccount(){
-  const username=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");error.textContent="";
+  const username=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");
+  error.textContent="";
   if(!username||!pass){error.textContent="نام کاربری و رمز عبور را وارد کن.";return;}
   try{
-    const hash=await passwordDigest(pass),account=readAccounts().find(a=>a.username.toLowerCase()===username.toLowerCase()&&a.passwordHash===hash);
-    if(!account){error.textContent="نام کاربری یا رمز عبور اشتباه است.";return;}
-    enterApp(account);
+    const hash=await passwordDigest(pass);
+    const accounts=readAccounts();
+    let account=accounts.find(a=>a.username.toLowerCase()===username.toLowerCase()&&a.passwordHash===hash);
+    if(account){enterApp(account);return;}
+
+    // سازگاری با حساب‌های نسخه ۱۰؛ کلید قدیمی فقط خوانده می‌شود و حذف یا بازنویسی نمی‌شود.
+    const legacyAccounts=readLegacyAccounts();
+    const legacy=legacyAccounts.find(a=>
+      a.username.toLowerCase()===username.toLowerCase() && a.password===pass
+    );
+    if(legacy){
+      const migrated={
+        username:legacy.username,
+        passwordHash:hash,
+        createdAt:legacy.createdAt||legacy.created_at||new Date().toISOString(),
+        ...(typeof legacy.id==="string"?{legacyId:legacy.id}:{}),
+        ...(typeof legacy.name==="string"?{name:legacy.name}:{}),
+        ...(typeof legacy.storeName==="string"?{storeName:legacy.storeName}:{}),
+        ...(typeof legacy.email==="string"?{email:legacy.email}:{})
+      };
+      const existingIndex=accounts.findIndex(a=>a.username.toLowerCase()===username.toLowerCase());
+      if(existingIndex>=0)accounts[existingIndex]=migrated;
+      else accounts.push(migrated);
+      writeAccounts(accounts);
+      enterApp(migrated);
+      if(currentAccount)alert("حساب قدیمی با موفقیت شناسایی و به قالب جدید منتقل شد. نسخه قدیمی حساب نیز دست‌نخورده باقی ماند.");
+      return;
+    }
+    error.textContent="نام کاربری یا رمز عبور اشتباه است.";
   }catch(e){error.textContent=e.message||"ورود انجام نشد.";}
 }
 function logoutAccount(){
