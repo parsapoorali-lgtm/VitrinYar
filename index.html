@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VitrinYar - نسخه ۱۰</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#20243a;--muted:#777f96;--primary:#6558e8;--line:#e9eaf2;--green:#15966b;--red:#dc4d62}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--primary);color:white}
+button.secondary{background:#eeedff;color:var(--primary)}
+button.danger{background:#fff0f1;color:var(--red)}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.panel,.stat,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:225px;background:#22213b;color:white;padding:20px;flex-shrink:0}
+.logo{font-size:21px;font-weight:bold;margin-bottom:25px}
+.logo span{color:#aaa1ff}
+.nav button{display:block;width:100%;text-align:right;background:transparent;color:#ddd;margin:4px 0}
+.nav button.active,.nav button:hover{background:#39365c}
+.main{flex:1;min-width:0;padding:24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.page{display:none}.page.active{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:right;padding:11px 7px;border-bottom:1px solid var(--line)}
+.table-wrap{overflow-x:auto}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.product-card{padding:0;overflow:hidden;cursor:pointer}
+.product-image{height:180px;background:#f1f1f8;display:flex;align-items:center;justify-content:center}
+.product-image img{width:100%;height:100%;object-fit:contain}
+.product-info{padding:13px}
+.price{color:var(--primary);font-weight:bold}
+.pill{display:inline-block;background:#efeeff;color:var(--primary);padding:5px 9px;border-radius:20px;font-size:11px}
+.store-head{background:linear-gradient(120deg,#252347,#6257d9);color:white;padding:25px;border-radius:15px;margin-bottom:16px}
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.detail-photo{min-height:300px;background:#f1f1f8;display:flex;align-items:center;justify-content:center;border-radius:15px}
+.detail-photo img{width:100%;max-height:450px;object-fit:contain}
+.chatbox,.ticket-thread{height:280px;overflow:auto;background:#f7f7fc;padding:12px;border-radius:12px;margin:12px 0}
+.msg,.bubble{padding:10px;border-radius:12px;margin:8px 0;max-width:85%;white-space:pre-wrap;line-height:1.8;font-size:13px}
+.bot,.manager{background:white;margin-right:auto}
+.user,.customer{background:#eae8ff;margin-left:auto}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.notice{padding:12px;background:#fff7e8;color:#8b621d;border-radius:10px;font-size:12px;line-height:1.9;margin-bottom:14px}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:white;border:1px solid var(--line);border-radius:20px;padding:28px;width:100%;max-width:420px;box-shadow:0 12px 40px #25234b12}
+.auth-logo{text-align:center;font-size:27px;font-weight:bold;margin-bottom:8px}
+.auth-logo span{color:var(--primary)}
+.auth-card h2{text-align:center;margin:12px 0}
+.auth-card button{width:100%;margin-top:15px}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px}
+.auth-switch a{color:var(--primary);cursor:pointer;font-weight:bold}
+.auth-error{color:var(--red);font-size:12px;margin-top:10px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:12px}.logo{margin:5px 5px 12px}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;width:auto;font-size:12px;padding:9px}.main{padding:13px}.detail-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.product-image{height:140px}}
+</style>
+</head>
+<body>
+
+<!-- صفحه ورود و ثبت نام -->
+<section id="authScreen" class="auth-wrap">
+ <div class="auth-card">
+  <div class="auth-logo">Vitrin<span>Yar</span></div>
+  <p class="muted" style="text-align:center">مدیریت هوشمند فروشگاه شما</p>
+
+  <div id="loginBox">
+   <h2>ورود به حساب</h2>
+   <label>ایمیل یا نام کاربری</label>
+   <input id="loginUser" autocomplete="username" placeholder="نام کاربری">
+   <label>رمز عبور</label>
+   <input id="loginPass" type="password" autocomplete="current-password" placeholder="رمز عبور">
+   <div id="loginError" class="auth-error"></div>
+   <button onclick="login()">ورود</button>
+   <div class="auth-switch">حساب نداری؟ <a onclick="showAuth('register')">ثبت نام کن</a></div>
+  </div>
+
+  <div id="registerBox" class="hidden">
+   <h2>ساخت حساب جدید</h2>
+   <label>نام و نام خانوادگی</label>
+   <input id="regName" maxlength="60" placeholder="نام شما">
+   <label>نام فروشگاه</label>
+   <input id="regStore" maxlength="60" placeholder="نام فروشگاه شما">
+   <label>ایمیل</label>
+   <input id="regEmail" type="email" autocomplete="email" placeholder="example@email.com">
+   <label>نام کاربری</label>
+   <input id="regUser" maxlength="30" autocomplete="username" placeholder="نام کاربری">
+   <label>رمز عبور (حداقل ۶ کاراکتر)</label>
+   <input id="regPass" type="password" minlength="6" autocomplete="new-password" placeholder="رمز عبور">
+   <label>تکرار رمز عبور</label>
+   <input id="regPass2" type="password" autocomplete="new-password" placeholder="تکرار رمز عبور">
+   <div id="registerError" class="auth-error"></div>
+   <button onclick="register()">ساخت حساب</button>
+   <div class="auth-switch">حساب داری؟ <a onclick="showAuth('login')">وارد شو</a></div>
+  </div>
+ </div>
+</section>
+
+<div id="appScreen" class="app hidden">
+ <aside class="sidebar">
+  <div class="logo">Vitrin<span>Yar</span></div>
+  <div id="userLabel" class="muted" style="color:#ccc;margin-bottom:15px"></div>
+  <div class="nav">
+   <button class="active" data-page="dashboard">▦ داشبورد</button>
+   <button data-page="products">▣ محصولات</button>
+   <button data-page="orders">▤ سفارش‌ها</button>
+   <button data-page="shop">◈ ویترین فروشگاه</button>
+   <button data-page="assistant">✦ دستیار فروش</button>
+   <button data-page="support">☏ پشتیبانی</button>
+   <button data-page="settings">⚙ تنظیمات</button>
+  </div>
+  <button class="danger" style="width:100%;margin-top:25px" onclick="logout()">خروج از حساب</button>
+ </aside>
+
+ <main class="main">
+  <div class="topbar">
+   <div><h1 id="pageTitle">داشبورد</h1><div class="muted" id="storeLabel"></div></div>
+   <button class="secondary" onclick="showPage('shop')">مشاهده ویترین</button>
+  </div>
+
+  <section id="page-dashboard" class="page active">
+   <div class="grid">
+    <div class="stat">تعداد محصولات<strong id="statProducts">۰</strong></div>
+    <div class="stat">تعداد سفارش‌ها<strong id="statOrders">۰</strong></div>
+    <div class="stat">سفارش‌های در انتظار<strong id="statPending">۰</strong></div>
+    <div class="stat">موجودی کم<strong id="statLow">۰</strong></div>
+   </div>
+   <div class="panel"><h3>خلاصه فروشگاه</h3><p id="dashboardText" class="muted"></p></div>
+  </section>
+
+  <section id="page-products" class="page">
+   <div class="panel">
+    <h3 id="productFormTitle">افزودن محصول</h3>
+    <input type="hidden" id="editProductId">
+    <div class="form-grid">
+     <div><label>نام محصول</label><input id="pName"></div>
+     <div><label>قیمت (تومان)</label><input id="pPrice" type="number" min="0"></div>
+     <div><label>دسته بندی</label><input id="pCategory"></div>
+     <div><label>موجودی</label><input id="pStock" type="number" min="0"></div>
+     <div><label>درصد تخفیف</label><input id="pDiscount" type="number" min="0" max="100" value="0"></div>
+     <div><label>عکس محصول</label><input id="pImage" type="file" accept="image/*"></div>
+    </div>
+    <label>توضیحات</label><textarea id="pDescription"></textarea>
+    <img id="imagePreview" class="hidden" style="max-width:100%;max-height:150px;object-fit:contain">
+    <div class="row" style="margin-top:12px"><button onclick="saveProduct()">ذخیره محصول</button><button class="secondary" onclick="resetProductForm()">پاک کردن</button></div>
+   </div>
+   <div class="panel"><h3>فهرست محصولات</h3><input id="productSearch" placeholder="جستجو..." oninput="renderProducts()"><div id="productsTable" class="table-wrap"></div></div>
+  </section>
+
+  <section id="page-orders" class="page">
+   <div class="panel">
+    <h3>ثبت سفارش آزمایشی</h3>
+    <label>نام مشتری</label><input id="oCustomer">
+    <label>محصول</label><select id="oProduct"></select>
+    <label>تعداد</label><input id="oQuantity" type="number" min="1" value="1">
+    <button style="margin-top:12px" onclick="addOrder()">ثبت سفارش</button>
+   </div>
+   <div class="panel"><h3>مدیریت سفارش ها</h3><div id="ordersTable" class="table-wrap"></div></div>
+  </section>
+
+  <section id="page-shop" class="page">
+   <div class="store-head"><h2 id="shopName"></h2><p id="shopDescription"></p></div>
+   <div class="row"><input id="shopSearch" placeholder="جستجو..." oninput="renderShop()"><select id="shopCategory" onchange="renderShop()"><option value="">همه دسته ها</option></select></div>
+   <div id="shopProducts" class="product-grid" style="margin-top:15px"></div>
+  </section>
+
+  <section id="page-product-detail" class="page">
+   <div class="panel"><button class="secondary" onclick="showPage('shop')">بازگشت به ویترین</button></div>
+   <div id="productDetail"></div>
+  </section>
+
+  <section id="page-assistant" class="page">
+   <div class="panel"><h3>دستیار فروش</h3><div id="chatMessages" class="chatbox"><div class="msg bot">سلام! درباره محصولات سؤال بپرس.</div></div>
+    <div class="row"><input id="chatInput" placeholder="سؤالت را بنویس..." onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">ارسال</button></div>
+   </div>
+  </section>
+
+  <section id="page-support" class="page">
+   <div class="notice">این بخش آزمایشی است و پیام‌ها فقط در همین مرورگر ذخیره می‌شوند.</div>
+   <div class="panel">
+    <h3>ثبت پیام پشتیبانی</h3>
+    <label>نام</label><input id="tCustomer">
+    <label>موضوع</label><input id="tSubject">
+    <label>پیام</label><textarea id="tMessage"></textarea>
+    <button style="margin-top:12px" onclick="createTicket()">ثبت پیام</button>
+   </div>
+   <div class="panel"><h3>پیام‌های ثبت شده</h3><div id="ticketList"></div></div>
+  </section>
+
+  <section id="page-settings" class="page">
+   <div class="panel">
+    <h3>تنظیمات فروشگاه</h3>
+    <label>نام فروشگاه</label><input id="sName">
+    <label>معرفی</label><textarea id="sDescription"></textarea>
+    <label>قوانین ارسال</label><textarea id="sShipping"></textarea>
+    <label>قوانین مرجوعی</label><textarea id="sReturns"></textarea>
+    <button style="margin-top:12px" onclick="saveSettings()">ذخیره تنظیمات</button>
+   </div>
+   <div class="panel">
+    <h3>پشتیبان گیری</h3>
+    <button onclick="exportBackup()">دانلود فایل پشتیبان</button>
+    <label>بازیابی از فایل JSON</label><input type="file" accept=".json" onchange="importBackup(event)">
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+const KEY="vitrinyar_workspace_v10";
+const USERS="vitrinyar_users_v10";
+let workspace=null,currentUser=null,selectedImage=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
+const users=()=>JSON.parse(localStorage.getItem(USERS)||"[]");
+const saveUsers=u=>localStorage.setItem(USERS,JSON.stringify(u));
+
+function showAuth(which){
+ $("loginBox").classList.toggle("hidden",which!=="login");
+ $("registerBox").classList.toggle("hidden",which!=="register");
+ $("loginError").textContent="";
+ $("registerError").textContent="";
+}
+function register(){
+ const name=$("regName").value.trim(),storeName=$("regStore").value.trim();
+ const email=$("regEmail").value.trim().toLowerCase();
+ const username=$("regUser").value.trim().toLowerCase();
+ const pass=$("regPass").value,pass2=$("regPass2").value;
+ const error=$("registerError");
+ if(!name||!storeName||!email||!username||!pass)return error.textContent="همه فیلدها را کامل کن.";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return error.textContent="ایمیل معتبر وارد کن.";
+ if(!/^[a-zA-Z0-9_]{3,30}$/.test(username))return error.textContent="نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.";
+ if(pass.length<6)return error.textContent="رمز عبور باید حداقل ۶ کاراکتر باشد.";
+ if(pass!==pass2)return error.textContent="رمزهای عبور یکسان نیستند.";
+ const list=users();
+ if(list.some(u=>u.username===username||u.email===email))return error.textContent="این نام کاربری یا ایمیل قبلاً ثبت شده است.";
+ const user={id:uid(),name,storeName,email,username,password:pass};
+ list.push(user);saveUsers(list);
+ workspace={version:10,ownerId:user.id,store:{id:uid(),name:storeName,settings:{name:storeName,description:"به فروشگاه ما خوش آمدید.",shipping:"",returns:""},products:[],orders:[],tickets:[]}};
+ localStorage.setItem(KEY+":"+user.id,JSON.stringify(workspace));
+ currentUser=user;enterApp();
+}
+function login(){
+ const username=$("loginUser").value.trim().toLowerCase(),pass=$("loginPass").value;
+ const user=users().find(u=>(u.username===username||u.email===username)&&u.password===pass);
+ if(!user)return $("loginError").textContent="نام کاربری یا رمز عبور اشتباه است.";
+ currentUser=user;
+ try{workspace=JSON.parse(localStorage.getItem(KEY+":"+user.id))}catch(e){workspace=null}
+ if(!workspace)workspace=createWorkspace(user);
+ enterApp();
+}
+function createWorkspace(user){
+ return {version:10,ownerId:user.id,store:{id:uid(),name:user.storeName,settings:{name:user.storeName,description:"به فروشگاه ما خوش آمدید.",shipping:"",returns:""},products:[],orders:[],tickets:[]}};
+}
+function saveData(){if(currentUser&&workspace)localStorage.setItem(KEY+":"+currentUser.id,JSON.stringify(workspace))}
+function logout(){saveData();currentUser=null;workspace=null;$("appScreen").classList.add("hidden");$("authScreen").classList.remove("hidden");showAuth("login");}
+function enterApp(){
+ $("authScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");
+ $("userLabel").textContent="حساب: "+currentUser.name;
+ $("storeLabel").textContent=workspace.store.name;
+ $("sName").value=workspace.store.settings.name;
+ $("sDescription").value=workspace.store.settings.description;
+ $("sShipping").value=workspace.store.settings.shipping;
+ $("sReturns").value=workspace.store.settings.returns;
+ renderAll();showPage("dashboard");
+}
+function store(){return workspace.store}
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("page-"+name).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ const titles={dashboard:"داشبورد",products:"محصولات",orders:"سفارش‌ها",shop:"ویترین فروشگاه",assistant:"دستیار فروش",support:"پشتیبانی",settings:"تنظیمات", "product-detail":"جزئیات محصول"};
+ $("pageTitle").textContent=titles[name]||name;
+ if(name==="dashboard")renderDashboard();
+ if(name==="products")renderProducts();
+ if(name==="orders")renderOrders();
+ if(name==="shop")renderShop();
+ if(name==="support")renderTickets();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function renderAll(){renderDashboard();renderProducts();renderOrders();renderShop();renderTickets()}
+function renderDashboard(){
+ const s=store();
+ $("statProducts").textContent=s.products.length.toLocaleString("fa-IR");
+ $("statOrders").textContent=s.orders.length.toLocaleString("fa-IR");
+ $("statPending").textContent=s.orders.filter(o=>o.status==="در انتظار").length.toLocaleString("fa-IR");
+ $("statLow").textContent=s.products.filter(p=>p.stock<3).length.toLocaleString("fa-IR");
+ $("dashboardText").textContent="فروشگاه "+s.name+" آماده مدیریت است.";
+}
+function resetProductForm(){
+ ["editProductId","pName","pPrice","pCategory","pStock","pDescription"].forEach(id=>$(id).value="");
+ $("pDiscount").value=0;$("pImage").value="";$("imagePreview").classList.add("hidden");selectedImage=null;
+ $("productFormTitle").textContent="افزودن محصول";
+}
+$("pImage").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>8*1024*1024)return alert("حجم عکس باید کمتر از ۸ مگابایت باشد.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,900/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   selectedImage=c.toDataURL("image/jpeg",.78);
+   $("imagePreview").src=selectedImage;$("imagePreview").classList.remove("hidden");
+  };img.src=reader.result;
+ };reader.readAsDataURL(file);
+});
+function saveProduct(){
+ const name=$("pName").value.trim(),price=Number($("pPrice").value),stock=Number($("pStock").value);
+ if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)return alert("نام، قیمت و موجودی معتبر وارد کن.");
+ const s=store(),id=$("editProductId").value;
+ const old=s.products.find(p=>p.id===id);
+ const p={id:id||uid(),name,price,stock,category:$("pCategory").value.trim(),discount:Math.min(100,Math.max(0,Number($("pDiscount").value)||0)),description:$("pDescription").value,image:selectedImage||(old?.image||"")};
+ if(old)Object.assign(old,p);else s.products.push(p);
+ saveData();resetProductForm();renderAll();alert("محصول ذخیره شد.");
+}
+function renderProducts(){
+ const q=$("productSearch").value.trim().toLowerCase();
+ const items=store().products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q));
+ $("productsTable").innerHTML=items.length?`<table><tr><th>نام</th><th>قیمت</th><th>موجودی</th><th>عملیات</th></tr>${items.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="secondary" onclick="editProduct('${p.id}')">ویرایش</button> <button class="danger" onclick="deleteProduct('${p.id}')">حذف</button></td></tr>`).join("")}</table>`:'<div class="empty">محصولی ثبت نشده است.</div>';
+}
+function editProduct(id){
+ const p=store().products.find(x=>x.id===id);if(!p)return;
+ $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;
+ $("pCategory").value=p.category;$("pStock").value=p.stock;$("pDiscount").value=p.discount;
+ $("pDescription").value=p.description;selectedImage=null;
+ if(p.image){$("imagePreview").src=p.image;$("imagePreview").classList.remove("hidden")}
+ $("productFormTitle").textContent="ویرایش محصول";window.scrollTo(0,0);
+}
+function deleteProduct(id){
+ if(!confirm("محصول حذف شود؟"))return;
+ const s=store();if(s.orders.some(o=>o.productId===id))return alert("این محصول سفارش دارد.");
+ s.products=s.products.filter(p=>p.id!==id);saveData();renderAll();
+}
+function finalPrice(p){return Math.round(p.price*(1-p.discount/100))}
+function renderShop(){
+ const s=store(),q=$("shopSearch").value.trim().toLowerCase(),cat=$("shopCategory").value;
+ $("shopName").textContent=s.settings.name;$("shopDescription").textContent=s.settings.description;
+ const cats=[...new Set(s.products.map(p=>p.category||"عمومی"))];
+ $("shopCategory").innerHTML='<option value="">همه دسته‌ها</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join("");
+ $("shopCategory").value=cat;
+ const items=s.products.filter(p=>(p.name+" "+p.description).toLowerCase().includes(q)&&(!cat||(p.category||"عمومی")===cat));
+ $("shopProducts").innerHTML=items.length?items.map(p=>`<div class="card product-card" onclick="openDetail('${p.id}')"><div class="product-image">${p.image?`<img src="${p.image}">`:"▧"}</div><div class="product-info"><h3>${esc(p.name)}</h3><p class="price">${money(finalPrice(p))}</p><span class="pill">${p.stock>0?"موجود":"ناموجود"}</span></div></div>`).join(""):'<div class="empty">محصولی وجود ندارد.</div>';
+}
+function openDetail(id){
+ const p=store().products.find(x=>x.id===id);if(!p)return;
+ $("productDetail").innerHTML=`<div class="panel"><div class="detail-layout"><div class="detail-photo">${p.image?`<img src="${p.image}">`:"▧"}</div><div><span class="pill">${esc(p.category||"عمومی")}</span><h2>${esc(p.name)}</h2><h3 class="price">${money(finalPrice(p))}</h3><p>قیمت اصلی: ${money(p.price)}</p><p>تخفیف: ${p.discount}%</p><p>موجودی: ${p.stock}</p><h3>توضیحات</h3><p>${esc(p.description)}</p><button class="secondary" onclick="showPage('shop')">بازگشت</button></div></div></div>`;
+ showPage("product-detail");
+}
+function renderOrders(){
+ const products=store().products;
+ $("oProduct").innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} (موجودی ${p.stock})</option>`).join("");
+ $("ordersTable").innerHTML=store().orders.length?`<table><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th></tr>${store().orders.map(o=>`<tr><td>${esc(o.customer)}</td><td>${esc(o.productName)}</td><td>${o.quantity}</td><td>${money(o.total)}</td><td><select onchange="changeStatus('${o.id}',this.value)"><option ${o.status==="در انتظار"?"selected":""}>در انتظار</option><option ${o.status==="ارسال شده"?"selected":""}>ارسال شده</option><option ${o.status==="تحویل شده"?"selected":""}>تحویل شده</option><option ${o.status==="لغو شده"?"selected":""}>لغو شده</option></select></td></tr>`).join("")}</table>`:'<div class="empty">سفارشی وجود ندارد.</div>';
+}
+function addOrder(){
+ const p=store().products.find(x=>x.id===$("oProduct").value),qty=Number($("oQuantity").value),customer=$("oCustomer").value.trim();
+ if(!p||!customer||!Number.isInteger(qty)||qty<1||qty>p.stock)return alert("اطلاعات سفارش یا موجودی معتبر نیست.");
+ p.stock-=qty;store().orders.push({id:uid(),customer,productId:p.id,productName:p.name,quantity:qty,total:finalPrice(p)*qty,status:"در انتظار"});
+ saveData();renderAll();$("oCustomer").value="";alert("سفارش آزمایشی ثبت شد.");
+}
+function changeStatus(id,status){
+ const o=store().orders.find(x=>x.id===id);if(!o)return;
+ if(status==="لغو شده"&&o.status!=="لغو شده"){const p=store().products.find(x=>x.id===o.productId);if(p)p.stock+=o.quantity;}
+ o.status=status;saveData();renderAll();
+}
+function saveSettings(){
+ const s=store();s.settings={name:$("sName").value.trim()||s.name,description:$("sDescription").value,shipping:$("sShipping").value,returns:$("sReturns").value};s.name=s.settings.name;
+ saveData();$("storeLabel").textContent=s.name;renderShop();alert("تنظیمات ذخیره شد.");
+}
+function sendChat(){
+ const q=$("chatInput").value.trim();if(!q)return;
+ const box=$("chatMessages");const a=document.createElement("div");a.className="msg user";a.textContent=q;box.appendChild(a);$("chatInput").value="";
+ const text=q.toLowerCase(),p=store().products.find(x=>text.includes(x.name.toLowerCase()));let answer;
+ if(p)answer=`${p.name}\nقیمت: ${money(finalPrice(p))}\nموجودی: ${p.stock}\n${p.description}`;
+ else if(text.includes("سلام"))answer="سلام! خوش آمدی. درباره محصولات سؤال کن.";
+ else if(text.includes("ارسال"))answer=store().settings.shipping||"قوانین ارسال هنوز تنظیم نشده است.";
+ else if(text.includes("مرجوع"))answer=store().settings.returns||"قوانین مرجوعی هنوز تنظیم نشده است.";
+ else answer="نام محصول یا موضوع سؤالت را دقیق‌تر بنویس.";
+ const b=document.createElement("div");b.className="msg bot";b.textContent=answer;box.appendChild(b);box.scrollTop=box.scrollHeight;
+}
+function createTicket(){
+ const customer=$("tCustomer").value.trim(),subject=$("tSubject").value.trim(),message=$("tMessage").value.trim();
+ if(!customer||!subject||!message)return alert("همه فیلدها را کامل کن.");
+ store().tickets.push({id:"VY-"+uid(),customer,subject,message,date:new Date().toISOString()});
+ saveData();renderTickets();$("tCustomer").value="";$("tSubject").value="";$("tMessage").value="";alert("پیام ثبت شد.");
+}
+function renderTickets(){
+ $("ticketList").innerHTML=store().tickets.length?store().tickets.slice().reverse().map(t=>`<div class="panel"><b>${esc(t.subject)}</b><p>${esc(t.customer)}</p><p>${esc(t.message)}</p><small class="muted">${esc(t.id)}</small></div>`).join(""):'<div class="empty">پیامی ثبت نشده است.</div>';
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify(workspace,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="VitrinYar-backup-v10.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(e){
+ const file=e.target.files[0];if(!file)return;
+ const r=new FileReader();r.onload=()=>{
+ try{
+  const data=JSON.parse(r.result);
+  if(!data.store||!Array.isArray(data.store.products))throw Error();
+  if(!confirm("اطلاعات فعلی جایگزین شود؟"))return;
+  workspace=data;saveData();enterApp();alert("بازیابی شد.");
+ }catch(err){alert("فایل پشتیبان معتبر نیست.");}
+ };r.readAsText(file);
+}
+</script>
+</body>
+</html>
