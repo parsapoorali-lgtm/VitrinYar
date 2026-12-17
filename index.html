@@ -342,9 +342,53 @@ const KEY9="vitrinyar_workspace_v9";
 const KEY8="vitrinyar_workspace_v8";
 const KEY7="vitrinyar_workspace_v7";
 const ACCOUNTS_KEY="vitrinyar_local_accounts_v1";
+// کلید اصلی را در همه نسخه‌ها ثابت نگه می‌داریم؛ یک کپی پشتیبان محلی هم نگهداری می‌شود.
+const ACCOUNTS_BACKUP_KEY="vitrinyar_local_accounts_v1_backup";
 let currentAccount=null;
 
-function readAccounts(){try{const a=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function readAccounts(){
+  const records=[];
+  let foundInvalid=false;
+  for(const key of [ACCOUNTS_KEY,ACCOUNTS_BACKUP_KEY]){
+    let raw;
+    try{raw=localStorage.getItem(key);}catch(e){throw new Error("مرورگر اجازه خواندن حساب‌های ذخیره‌شده را نمی‌دهد.");}
+    if(raw===null)continue;
+    try{
+      const parsed=JSON.parse(raw);
+      if(!Array.isArray(parsed)){foundInvalid=true;continue;}
+      records.push({key,accounts:parsed});
+    }catch(e){foundInvalid=true;}
+  }
+  if(!records.length){
+    if(foundInvalid)throw new Error("اطلاعات ذخیره‌شده حساب‌ها قابل خواندن نیست. برای جلوگیری از پاک شدن اطلاعات، ثبت‌نام جدید متوقف شد.");
+    return [];
+  }
+  // نسخه اصلی اولویت دارد؛ حساب‌هایی که فقط در نسخه پشتیبان هستند نیز حفظ می‌شوند.
+  const merged=[];
+  const seen=new Set();
+  for(const record of records){
+    for(const account of record.accounts){
+      if(!account||typeof account.username!=="string"||typeof account.passwordHash!=="string")continue;
+      const key=account.username.toLowerCase();
+      if(seen.has(key))continue;
+      seen.add(key);merged.push(account);
+    }
+  }
+  const serialized=JSON.stringify(merged);
+  // اگر یکی از نسخه‌ها خراب باشد، نسخه سالم برای ترمیم آن استفاده می‌شود.
+  try{if(localStorage.getItem(ACCOUNTS_KEY)!==serialized)localStorage.setItem(ACCOUNTS_KEY,serialized);}catch(e){console.warn("ترمیم نسخه اصلی حساب‌ها انجام نشد.",e);}
+  try{if(localStorage.getItem(ACCOUNTS_BACKUP_KEY)!==serialized)localStorage.setItem(ACCOUNTS_BACKUP_KEY,serialized);}catch(e){console.warn("به‌روزرسانی نسخه پشتیبان حساب‌ها انجام نشد.",e);}
+  return merged;
+}
+function writeAccounts(accounts){
+  const serialized=JSON.stringify(accounts);
+  // کلید قدیمی نسخه ۱۰ حفظ شده تا حساب‌های قبلی همچنان قابل استفاده باشند.
+  localStorage.setItem(ACCOUNTS_KEY,serialized);
+  const check=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"null");
+  if(!Array.isArray(check)||check.length!==accounts.length)throw new Error("ذخیره حساب‌ها تأیید نشد. فضای مرورگر یا تنظیمات ذخیره‌سازی را بررسی کن.");
+  // نسخه پشتیبان دوم؛ اگر ذخیره آن ناموفق شود، نسخه اصلی همچنان محفوظ است.
+  try{localStorage.setItem(ACCOUNTS_BACKUP_KEY,serialized);}catch(e){console.warn("ساخت نسخه پشتیبان دوم انجام نشد.",e);}
+}
 function setAuthMode(mode){
   $("authLogin").classList.toggle("hidden",mode!=="login");
   $("authRegister").classList.toggle("hidden",mode!=="register");
@@ -358,11 +402,15 @@ async function passwordDigest(value){
   return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 function enterApp(account){
+  try{workspace=loadWorkspace();}
+  catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
   currentAccount=account;
   $("authScreen").classList.add("hidden");
   $("appRoot").classList.remove("hidden");
   $("appRoot").classList.add("visible");
   $("accountLabel").textContent="حساب: "+account.username;
+  refreshHeader();
+  renderDashboard();
 }
 async function registerAccount(){
   const username=$("registerUser").value.trim(),pass=$("registerPass").value,pass2=$("registerPass2").value;
@@ -370,12 +418,14 @@ async function registerAccount(){
   if(!/^[؀-ۿa-zA-Z0-9_-]{3,24}$/.test(username)){error.textContent="نام کاربری باید ۳ تا ۲۴ حرف یا عدد باشد.";return;}
   if(pass.length<8){error.textContent="رمز عبور باید حداقل ۸ کاراکتر باشد.";return;}
   if(pass!==pass2){error.textContent="تکرار رمز عبور یکسان نیست.";return;}
-  const accounts=readAccounts();
-  if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){error.textContent="این نام کاربری قبلاً ساخته شده است.";return;}
   try{
+    const accounts=readAccounts();
+    if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){error.textContent="این نام کاربری قبلاً ساخته شده است.";return;}
     const account={username,passwordHash:await passwordDigest(pass),createdAt:new Date().toISOString()};
-    accounts.push(account);localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts));
-    enterApp(account);alert("حساب آزمایشی ساخته شد. توجه: این حساب فقط در همین مرورگر کار می‌کند.");
+    accounts.push(account);
+    writeAccounts(accounts);
+    enterApp(account);
+    if(currentAccount)alert("حساب ساخته شد. اطلاعات حساب در همین مرورگر ذخیره می‌شود.");
   }catch(e){error.textContent=e.message||"ساخت حساب انجام نشد.";}
 }
 async function loginAccount(){
@@ -423,27 +473,38 @@ function normalizeWorkspace(data){
  return data;
 }
 function loadWorkspace(){
- try{
-  const v9=localStorage.getItem(KEY9);
-  if(v9){const parsed=normalizeWorkspace(JSON.parse(v9));if(parsed)return parsed;}
-  const v8=localStorage.getItem(KEY8);
-  if(v8){const parsed=normalizeWorkspace(JSON.parse(v8));if(parsed){localStorage.setItem(KEY9,JSON.stringify(parsed));return parsed;}}
-  const v7=localStorage.getItem(KEY7);
-  if(v7){const parsed=normalizeWorkspace(JSON.parse(v7));if(parsed){localStorage.setItem(KEY9,JSON.stringify(parsed));return parsed;}}
-  const old=localStorage.getItem("vitrinyar_data");
-  if(old){
-   const d=JSON.parse(old),w=defaultWorkspace(),s=w.stores[0];
-   s.settings={...s.settings,name:d.name||s.name,shipping:d.shipping||s.settings.shipping,returns:d.returns||s.settings.returns};
-   s.name=s.settings.name;
-   if(Array.isArray(d.products))s.products=d.products.map(p=>({...p,id:p.id||uid(),image:p.image||""}));
-   localStorage.setItem(KEY9,JSON.stringify(w));return w;
+  const candidates=[KEY9,KEY8,KEY7,"vitrinyar_data"];
+  let foundStoredData=false;
+  let lastError=null;
+  for(const key of candidates){
+    let raw;
+    try{raw=localStorage.getItem(key);}catch(e){throw new Error("مرورگر اجازه خواندن اطلاعات فروشگاه را نمی‌دهد.");}
+    if(raw===null)continue;
+    foundStoredData=true;
+    try{
+      const value=JSON.parse(raw);
+      let parsed=null;
+      if(key==="vitrinyar_data"){
+        const w=defaultWorkspace(),store=w.stores[0];
+        store.settings={...store.settings,name:value.name||store.name,shipping:value.shipping||store.settings.shipping,returns:value.returns||store.settings.returns};
+        store.name=store.settings.name;
+        if(Array.isArray(value.products))store.products=value.products.map(p=>({...p,id:p.id||uid(),image:p.image||""}));
+        parsed=w;
+      }else parsed=normalizeWorkspace(value);
+      if(!parsed)throw new Error("ساختار اطلاعات فروشگاه معتبر نیست.");
+      if(key!==KEY9){
+        try{localStorage.setItem(KEY9,JSON.stringify(parsed));}catch(e){console.warn("انتقال اطلاعات قدیمی به نسخه جدید انجام نشد.",e);}
+      }
+      return parsed;
+    }catch(e){lastError=e;console.warn("خواندن اطلاعات از "+key+" ناموفق بود.",e);}
   }
- }catch(e){alert("خواندن اطلاعات قبلی با مشکل روبه‌رو شد. اگر فایل پشتیبان داری، از بخش بازیابی استفاده کن.");}
- return defaultWorkspace();
+  if(foundStoredData)throw new Error("اطلاعات قبلی فروشگاه پیدا شد اما قابل خواندن نیست. برای جلوگیری از بازنویسی اطلاعات، برنامه متوقف شد. اگر فایل پشتیبان داری از آن استفاده کن.");
+  return defaultWorkspace();
 }
 function saveData(){
- try{localStorage.setItem(KEY9,JSON.stringify(workspace));}
- catch(e){alert("فضای ذخیره‌سازی مرورگر پر شده است. از اطلاعات پشتیبان بگیر و حجم عکس‌ها را کمتر کن.");}
+ if(!workspace)return false;
+ try{localStorage.setItem(KEY9,JSON.stringify(workspace));return true;}
+ catch(e){alert("فضای ذخیره‌سازی مرورگر پر شده است. از اطلاعات پشتیبان بگیر و حجم عکس‌ها را کمتر کن.");return false;}
 }
 function activeStore(){return workspace.stores.find(s=>s.id===workspace.activeStoreId)||workspace.stores[0];}
 function showPage(page){
@@ -707,10 +768,7 @@ function importBackup(event){
  };
  reader.readAsText(file);
 }
-workspace=loadWorkspace();
-saveData();
-refreshHeader();
-renderDashboard();
+// اطلاعات فروشگاه فقط پس از ورود حساب خوانده می‌شود؛ در شروع صفحه چیزی بازنویسی نمی‌شود.
 setAuthMode("login");
 </script>
 </body>
