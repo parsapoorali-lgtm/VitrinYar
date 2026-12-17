@@ -328,7 +328,7 @@ img,video,canvas,svg{max-width:100%;}
       </div>
       <button style="margin-top:12px" onclick="addOrder()">ثبت سفارش</button>
     </div>
-    <div class="panel"><h3>مدیریت سفارش‌ها</h3><div id="ordersTable" class="table-wrap"></div></div>
+    <div class="panel"><div class="row" style="align-items:end;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:190px"><label for="orderSearch">جست‌وجوی سفارش</label><input id="orderSearch" placeholder="نام مشتری، محصول یا شماره تماس..." oninput="renderOrders()"></div><div style="min-width:160px"><label for="orderStatusFilter">فیلتر وضعیت</label><select id="orderStatusFilter" onchange="renderOrders()"><option value="">همه وضعیت‌ها</option><option>در انتظار</option><option>ارسال شده</option><option>تحویل شده</option><option>لغو شده</option></select></div><button class="secondary" onclick="exportOrdersCSV()">دانلود CSV</button></div><h3>مدیریت سفارش‌ها</h3><div id="ordersTable" class="table-wrap"></div></div>
   </section>
 
   <section id="page-shop" class="page">
@@ -771,12 +771,34 @@ function openProductDetail(id){
  showPage("product-detail");
 }
 function ordersTable(items,actions=true){
- return `<table><thead><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th>${actions?"<th>عملیات</th>":""}</tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.customer)}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td>${actions?`<td><select onchange="changeOrderStatus('${o.id}',this.value)"><option ${o.status==="در انتظار"?"selected":""}>در انتظار</option><option ${o.status==="ارسال شده"?"selected":""}>ارسال شده</option><option ${o.status==="تحویل شده"?"selected":""}>تحویل شده</option><option ${o.status==="لغو شده"?"selected":""}>لغو شده</option></select><button class="small danger" onclick="deleteOrder('${o.id}')">حذف</button></td>`:""}</tr>`).join("")}</tbody></table>`;
+ return `<table><thead><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th>${actions?"<th>عملیات</th>":""}</tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.customer)}${o.phone?`<div class="muted">${esc(o.phone)}</div>`:""}</td><td>${esc(o.productName)}</td><td>${Number(o.quantity)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td>${actions?`<td><select aria-label="وضعیت سفارش" onchange="changeOrderStatus('${o.id}',this.value)"><option ${o.status==="در انتظار"?"selected":""}>در انتظار</option><option ${o.status==="ارسال شده"?"selected":""}>ارسال شده</option><option ${o.status==="تحویل شده"?"selected":""}>تحویل شده</option><option ${o.status==="لغو شده"?"selected":""}>لغو شده</option></select><button class="small secondary" onclick="printOrderInvoice('${o.id}')">فاکتور</button><button class="small danger" onclick="deleteOrder('${o.id}')">حذف</button></td>`:""}</tr>`).join("")}</tbody></table>`;
 }
 function renderOrders(){
  const products=activeStore().products;
  $("oProduct").innerHTML=products.length?products.map(p=>`<option value="${p.id}">${esc(p.name)} — موجودی ${p.stock}</option>`).join(""):'<option value="">محصولی وجود ندارد</option>';
- $("ordersTable").innerHTML=activeStore().orders.length?ordersTable(activeStore().orders.slice().reverse()):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+ const query=($("orderSearch")?.value||"").trim().toLocaleLowerCase();
+ const status=$("orderStatusFilter")?.value||"";
+ const filtered=activeStore().orders.slice().reverse().filter(o=>{
+  const hay=[o.customer,o.productName,o.phone,o.id].join(" ").toLocaleLowerCase();
+  return (!query||hay.includes(query))&&(!status||o.status===status);
+ });
+ $("ordersTable").innerHTML=filtered.length?ordersTable(filtered):'<div class="empty">سفارشی با این جست‌وجو یا فیلتر پیدا نشد.</div>';
+}
+function printOrderInvoice(id){
+ const o=activeStore().orders.find(x=>x.id===id);if(!o)return;
+ const date=o.date?new Date(o.date).toLocaleString("fa-IR"):"—";
+ const store=activeStore().settings?.name||"ویترین‌یار";
+ const w=window.open("","_blank","width=800,height=700");
+ if(!w)return alert("مرورگر پنجره چاپ را مسدود کرد؛ اجازه بازشدن پنجره را فعال کن.");
+ const safe=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ w.document.write(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>فاکتور ${safe(o.id)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:32px;color:#182235}h1{color:#8b692e}table{width:100%;border-collapse:collapse;margin-top:25px}td,th{border:1px solid #ddd;padding:12px;text-align:right}.total{font-size:20px;font-weight:bold;margin-top:25px}.muted{color:#666}@media print{button{display:none}}</style><h1>${safe(store)}</h1><h2>فاکتور سفارش</h2><p>شماره سفارش: ${safe(o.id)}</p><p>تاریخ: ${safe(date)}</p><p>مشتری: ${safe(o.customer)}</p><p>شماره تماس: ${safe(o.phone||"ثبت نشده")}</p><table><thead><tr><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>مبلغ</th></tr></thead><tbody><tr><td>${safe(o.productName)}</td><td>${Number(o.quantity)||0}</td><td>${money(o.unitPrice||0)}</td><td>${money(o.subtotal??o.total)}</td></tr></tbody></table><p>تخفیف: ${money(o.discount||0)}</p><p class="total">مبلغ قابل پرداخت: ${money(o.total)}</p><p>وضعیت سفارش: ${safe(o.status)}</p><p class="muted">این فاکتور از اطلاعات ثبت‌شده در پنل تهیه شده است.</p><button onclick="window.print()">چاپ فاکتور</button><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+function exportOrdersCSV(){
+ const rows=[["شماره سفارش","تاریخ","مشتری","شماره تماس","محصول","تعداد","قیمت واحد","مبلغ اولیه","تخفیف","مبلغ نهایی","وضعیت"],...activeStore().orders.map(o=>[o.id,o.date?new Date(o.date).toLocaleString("fa-IR"):"",o.customer,o.phone||"",o.productName,o.quantity,o.unitPrice||0,o.subtotal??o.total,o.discount||0,o.total,o.status])];
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="VitrinYar-orders.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function findCoupon(code){return activeStore().coupons.find(c=>c.code.toLowerCase()===String(code||"").trim().toLowerCase()&&c.active!==false);}
 function addOrder(){
@@ -898,9 +920,9 @@ function deleteExpense(id){if(!confirm("این هزینه حذف شود؟"))retu
 function renderCustomers(){const items=customerRecords(activeStore());$("customersTable").innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>مشتری</th><th>شماره تماس</th><th>تعداد سفارش</th><th>مجموع خرید</th><th>آخرین سفارش</th></tr></thead><tbody>${items.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||"ثبت نشده")}</td><td>${c.orders.toLocaleString("fa-IR")}</td><td>${money(c.total)}</td><td>${c.last?new Date(c.last).toLocaleDateString("fa-IR"):"—"}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">با ثبت سفارش‌ها، مشتریانت اینجا نمایش داده می‌شوند.</div>';}
 
 function exportBackup(){
- const blob=new Blob([JSON.stringify({app:"VitrinYar",version:12,exportedAt:new Date().toISOString(),workspace},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"VitrinYar",version:13,exportedAt:new Date().toISOString(),workspace},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VitrinYar-backup-v12.json";a.click();URL.revokeObjectURL(url);
+ a.href=url;a.download="VitrinYar-backup-v13.json";a.click();URL.revokeObjectURL(url);
 }
 function importBackup(event){
  const file=event.target.files?.[0];if(!file)return;
