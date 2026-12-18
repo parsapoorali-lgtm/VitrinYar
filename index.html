@@ -241,6 +241,20 @@ img,video,canvas,svg{max-width:100%;}
 .v22-shipping-choice{margin:14px 0;padding:14px;background:#f8f3e8;border:1px solid #e8dfce;border-radius:13px}.v22-shipping-choice h4{margin:0 0 9px}.v22-shipping-choice .v22-choice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.v22-shipping-choice .muted{line-height:1.8}.v22-tracking{margin-top:10px;padding:12px;background:#f8f3e8;border-radius:11px;line-height:1.9;font-size:12px}.v22-tracking-steps{display:flex;gap:5px;margin:8px 0}.v22-tracking-steps i{height:6px;flex:1;background:#e4ddcf;border-radius:10px}.v22-tracking-steps i.done{background:#b58b3b}.v22-method-badge{display:inline-block;background:#f2ead8;color:#785b26;padding:4px 8px;border-radius:15px;font-size:11px}
 @media(max-width:700px){.v22-hero{padding:17px}.v22-hero h2{font-size:19px}.v22-period-grid{grid-template-columns:1fr}.v22-period-grid article{padding:12px}.v22-shipping-choice .v22-choice-row{grid-template-columns:1fr}.v22-hero-icon{font-size:30px}}
 
+
+/* VitrinYar v23 — CRM and personalized campaigns */
+.v23-hero{padding:22px;border-radius:18px;background:linear-gradient(115deg,#101d31,#2c4058 70%,#806333);color:#fff;margin-bottom:16px}
+.v23-hero h2{margin:5px 0 8px}.v23-hero p{margin:0;color:#e5e8ed;line-height:1.9;font-size:13px}
+.v23-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.v23-metrics article,.v23-offer-card{background:#fffdf8;border:1px solid #e8dfce;border-radius:14px;padding:14px}
+.v23-metrics b{display:block;color:#9b742f;font-size:22px;margin-top:7px}
+.v23-note{min-width:190px;min-height:62px}
+.v23-offer-card{margin:10px 0;box-shadow:0 6px 20px #18223508}
+.v23-offer-card h3{margin:0 0 8px;color:#8f6b29}
+.v23-offer-code{display:inline-block;padding:7px 12px;border:1px dashed #b58b3b;border-radius:9px;background:#f8f1e2;font-weight:900;letter-spacing:1px}
+.v23-chip{display:inline-block;border-radius:20px;padding:4px 9px;background:#f3ead7;color:#785b26;font-size:11px}
+@media(max-width:700px){.v23-metrics{grid-template-columns:1fr 1fr}.v23-hero{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -279,6 +293,7 @@ img,video,canvas,svg{max-width:100%;}
      <button data-page="marketing">٪ تخفیف‌ها</button>
      <button data-page="expenses">◉ هزینه‌ها</button>
      <button data-page="customers">♙ مشتریان</button>
+     <button data-page="crm">✦ ارتباط با مشتریان</button>
     <button data-page="shop">◈ ویترین فروشگاه</button>
     <button data-page="assistant">✦ دستیار فروش</button>
     <button data-page="support">☏ پشتیبانی</button>
@@ -448,6 +463,32 @@ img,video,canvas,svg{max-width:100%;}
   <section id="page-customers" class="page">
     <div class="panel"><h3>باشگاه مشتریان</h3><p class="muted">مشتریان از روی سفارش‌هایی که ثبت می‌کنی به‌صورت خودکار شناسایی می‌شوند.</p><div id="customersTable"></div></div>
   </section>
+
+  <section id="page-crm" class="page">
+    <div class="v23-hero"><span class="v23-chip">V23 · CUSTOMER RELATIONSHIP</span><h2>مرکز هوشمند ارتباط با مشتریان</h2><p>سوابق خرید را بررسی کن، مشتریان را دسته‌بندی کن، یادداشت داخلی ثبت کن و پیشنهادهای اختصاصی بساز.</p></div>
+    <div class="v23-metrics">
+      <article><span class="muted">کل مشتریان شناسایی‌شده</span><b id="v23CrmTotal">۰</b></article>
+      <article><span class="muted">مشتریان وفادار</span><b id="v23CrmLoyal">۰</b></article>
+      <article><span class="muted">مشتریان غیرفعال</span><b id="v23CrmInactive">۰</b></article>
+    </div>
+    <div class="panel">
+      <div class="row"><h3>پرونده مشتریان</h3><input id="v23CrmSearch" placeholder="جست‌وجوی نام، تلفن یا نام کاربری..." oninput="v23RenderCRM()"><select id="v23CrmSegment" onchange="v23RenderCRM()"><option value="">همه گروه‌ها</option><option value="loyal">وفادار</option><option value="new">تازه‌وارد</option><option value="inactive">غیرفعال</option></select></div>
+      <div id="v23CrmCustomers" class="table-wrap"></div>
+    </div>
+    <div class="panel">
+      <h3>ساخت پیشنهاد اختصاصی</h3>
+      <p class="muted">برای یک حساب مشتری، شماره تماس یا همه مشتریان پیشنهاد بساز. پیشنهاد در بخش «پیشنهادهای من» پنل مشتری نمایش داده می‌شود؛ پیامک یا ایمیل واقعی ارسال نمی‌شود.</p>
+      <div class="form-grid">
+        <div><label>عنوان پیشنهاد</label><input id="v23OfferTitle" maxlength="70" placeholder="مثلاً تخفیف ویژه خرید بعدی"></div>
+        <div><label>کد تخفیف</label><input id="v23OfferCode" maxlength="24" placeholder="مثلاً VIP15"></div>
+        <div><label>مخاطب (نام کاربری یا شماره تماس؛ خالی = همه)</label><input id="v23OfferTarget" maxlength="80" placeholder="username یا شماره تماس"></div>
+        <div><label>تاریخ پایان (اختیاری)</label><input id="v23OfferExpiry" type="date"></div>
+      </div>
+      <label>توضیحات پیشنهاد</label><textarea id="v23OfferDescription" maxlength="300" placeholder="جزئیات کوتاه پیشنهاد را بنویس..."></textarea>
+      <button style="margin-top:10px" onclick="v23CreateOffer()">ثبت پیشنهاد</button>
+    </div>
+    <div class="panel"><h3>پیشنهادهای ساخته‌شده</h3><div id="v23OffersTable"></div></div>
+  </section>
   <section id="page-settings" class="page">
     <div class="panel"><h3>تنظیمات فروشگاه</h3>
       <label>نام فروشگاه</label><input id="sName">
@@ -463,7 +504,7 @@ img,video,canvas,svg{max-width:100%;}
       </div>
       <p class="notice" style="margin-top:15px">اطلاعات این برنامه فقط در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً فایل پشتیبان بگیر.</p>
     </div>
-    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۲۲ — پنل مشتری پیشرفته و پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
+    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۲۳ — پنل مشتری پیشرفته و پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
   </section>
 
   <section id="page-inventory" class="page">
@@ -544,6 +585,7 @@ img,video,canvas,svg{max-width:100%;}
       <button data-cpage="shop" onclick="showCustomerPage('shop')">▦ فروشگاه</button>
       <button data-cpage="cart" onclick="showCustomerPage('cart')">🛒 سبد خرید <span id="customerCartCount" class="nav-count">۰</span></button>
       <button data-cpage="orders" onclick="showCustomerPage('orders')">▤ سفارش‌ها</button>
+      <button data-cpage="offers" onclick="showCustomerPage('offers')">🎁 پیشنهادهای من</button>
       <button data-cpage="notifications" onclick="showCustomerPage('notifications')">♧ اعلان‌ها <span id="customerNotificationCount" class="nav-count">۰</span></button>
       <button data-cpage="favorites" onclick="showCustomerPage('favorites')">♡ علاقه‌مندی‌ها</button>
       <button data-cpage="support" onclick="showCustomerPage('support')">✉ پشتیبانی</button>
@@ -577,8 +619,14 @@ img,video,canvas,svg{max-width:100%;}
     <section id="customer-compare-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>مقایسه محصولات</h2><p>تا چهار محصول را کنار هم مقایسه کن.</p></div><button class="secondary small" onclick="v21ClearCompare()">پاک‌کردن مقایسه</button></div><div id="v21CompareList"></div></section>
     <section id="customer-returns-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>درخواست مرجوعی یا پیگیری</h2><p>برای سفارش‌های ثبت‌شده درخواست بررسی ارسال کن؛ این بخش آزمایشی و محلی است.</p></div></div><div class="customer-profile-card"><label>سفارش</label><select id="v21ReturnOrder"></select><label>دلیل درخواست</label><select id="v21ReturnReason"><option>کالا با توضیحات مطابقت ندارد</option><option>کالای آسیب‌دیده یا معیوب</option><option>دریافت کالای اشتباه</option><option>سایر موارد</option></select><label>توضیحات</label><textarea id="v21ReturnNote" maxlength="500"></textarea><button style="margin-top:10px" onclick="v21SubmitReturn()">ثبت درخواست بررسی</button></div><div class="customer-profile-card"><h3>درخواست‌های من</h3><div id="v21ReturnHistory"></div></div></section>
     <section id="customer-addresses-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>دفترچه نشانی‌ها</h2><p>چند نشانی تحویل را ذخیره کن و هنگام خرید از آن‌ها استفاده کن.</p></div></div><div class="customer-profile-card"><input id="v21AddressEditId" type="hidden"><div class="form-grid"><div><label>عنوان نشانی</label><input id="v21AddressTitle" maxlength="40" placeholder="خانه، محل کار..."></div><div><label>نام تحویل‌گیرنده</label><input id="v21AddressRecipient" maxlength="70"></div><div><label>شماره تماس</label><input id="v21AddressPhone" maxlength="25"></div><div><label>شهر</label><input id="v21AddressCity" maxlength="50"></div></div><label>نشانی کامل</label><textarea id="v21AddressText" maxlength="400"></textarea><div class="row" style="margin-top:10px"><button onclick="v21SaveAddress()">ذخیره نشانی</button><button class="secondary" onclick="v21ResetAddress()">پاک‌کردن فرم</button></div></div><div id="v21AddressList"></div></section>
+
+    <section id="customer-offers-page" class="customer-page hidden">
+      <div class="customer-section-heading"><div><h2>پیشنهادهای ویژه من</h2><p>تخفیف‌ها و پیشنهادهایی که فروشگاه برایت در نظر گرفته است.</p></div></div>
+      <div id="v23CustomerOffers"></div>
+    </section>
+
     <section id="customer-detail-page" class="customer-page hidden"><div id="customerProductDetail"></div></section>
-    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۲ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
+    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۳ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
 <script>
@@ -804,6 +852,7 @@ function normalizeWorkspace(data){
  if(!data||!Array.isArray(data.stores))return null;
  data.version=10;data.role=data.role==="staff"?"staff":"manager";
  data.stores=data.stores.map(s=>({
+  ...s,
   id:s.id||uid(),name:s.name||s.settings?.name||"فروشگاه",
   settings:{name:s.settings?.name||s.name||"فروشگاه",description:s.settings?.description||"",shipping:s.settings?.shipping||"",returns:s.settings?.returns||""},
   products:Array.isArray(s.products)?s.products.map(p=>({...p,id:p.id||uid(),price:Number(p.price)||0,cost:Number(p.cost)||0,stock:Number(p.stock)||0,discount:Number(p.discount)||0,image:p.image||""})):[],
@@ -1439,6 +1488,59 @@ refreshHeader=function(){v22BaseRefreshHeader();};
 const v22BaseSwitchStore=switchStore;
 switchStore=function(id){v22BaseSwitchStore(id);};
 document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.page==="shipping")b.addEventListener("click",()=>v22RenderShipping())});
+
+/* ================= VitrinYar v23: CRM + personalized offers ================= */
+function v23CrmRecords(){
+ const map=new Map(),orders=(activeStore().orders||[]).filter(o=>o.status!=="لغو شده");
+ orders.forEach(o=>{
+  const username=String(o.customerAccount||"").trim(),phone=String(o.phone||"").trim(),name=String(o.customer||"مشتری").trim();
+  const key=username?"user:"+username.toLowerCase():(phone?"phone:"+phone:"name:"+name.toLowerCase());
+  let c=map.get(key);if(!c){c={key,username,phone,name,orders:0,total:0,last:""};map.set(key,c)}
+  c.orders++;c.total+=Number(o.total||0);
+  if(!c.last||new Date(o.date||0)>new Date(c.last||0))c.last=o.date||c.last;
+ });
+ return [...map.values()].map(c=>{
+  const age=c.last?Math.floor((Date.now()-new Date(c.last).getTime())/86400000):0;
+  c.segment=age>30?"inactive":c.orders>=3?"loyal":"new";
+  c.segmentLabel=c.segment==="inactive"?"غیرفعال":c.segment==="loyal"?"وفادار":"تازه‌وارد";
+  c.note=(activeStore().crmContacts||{})[c.key]||"";return c;
+ }).sort((a,b)=>b.total-a.total);
+}
+function v23EnsureCRM(){const s=activeStore();if(!s.crmContacts||typeof s.crmContacts!=="object")s.crmContacts={};if(!Array.isArray(s.crmOffers))s.crmOffers=[]}
+function v23RenderCRM(){
+ v23EnsureCRM();const all=v23CrmRecords(),q=($("v23CrmSearch")?.value||"").trim().toLowerCase(),seg=$("v23CrmSegment")?.value||"";
+ const items=all.filter(c=>(!seg||c.segment===seg)&&[c.name,c.phone,c.username].join(" ").toLowerCase().includes(q));
+ $("v23CrmTotal").textContent=all.length.toLocaleString("fa-IR");$("v23CrmLoyal").textContent=all.filter(c=>c.segment==="loyal").length.toLocaleString("fa-IR");$("v23CrmInactive").textContent=all.filter(c=>c.segment==="inactive").length.toLocaleString("fa-IR");
+ $("v23CrmCustomers").innerHTML=items.length?`<table><thead><tr><th>مشتری</th><th>حساب / تماس</th><th>خریدها</th><th>مجموع خرید</th><th>آخرین خرید</th><th>گروه</th><th>یادداشت داخلی</th></tr></thead><tbody>${items.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.username||"حساب مهمان")}<div class="muted">${esc(c.phone||"بدون شماره")}</div></td><td>${c.orders.toLocaleString("fa-IR")}</td><td>${money(c.total)}</td><td>${c.last?new Date(c.last).toLocaleDateString("fa-IR"):"—"}</td><td><span class="v23-chip">${c.segmentLabel}</span></td><td><textarea class="v23-note" id="v23note-${encodeURIComponent(c.key)}" maxlength="300" placeholder="یادداشت فقط برای مدیر">${esc(c.note)}</textarea><button class="small secondary" onclick="v23SaveNote(decodeURIComponent('${encodeURIComponent(c.key)}'))">ذخیره یادداشت</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">مشتری مطابق این جست‌وجو پیدا نشد. مشتریان پس از ثبت سفارش در این فهرست ظاهر می‌شوند.</div>';
+ v23RenderOffers();
+}
+function v23SaveNote(key){v23EnsureCRM();const el=$("v23note-"+encodeURIComponent(key));if(!el)return;activeStore().crmContacts[key]=el.value.trim();if(saveData())alert("یادداشت مشتری ذخیره شد.")}
+function v23CreateOffer(){
+ v23EnsureCRM();const title=$("v23OfferTitle").value.trim(),code=$("v23OfferCode").value.trim().toUpperCase().replace(/\s+/g,""),target=$("v23OfferTarget").value.trim().toLowerCase(),description=$("v23OfferDescription").value.trim(),expires=$("v23OfferExpiry").value;
+ if(!title||!code)return alert("عنوان پیشنهاد و کد تخفیف را وارد کن.");
+ if(!/^[A-Z0-9_-]{3,24}$/.test(code))return alert("کد تخفیف باید ۳ تا ۲۴ حرف انگلیسی، عدد یا خط تیره باشد.");
+ const coupon=activeStore().coupons.find(c=>String(c.code).toUpperCase()===code&&c.active!==false);
+ if(!coupon)return alert("ابتدا همین کد را در بخش تخفیف‌ها بساز و فعال کن؛ سپس آن را به مشتری پیشنهاد بده.");
+ if(expires&&new Date(expires+"T23:59:59")<new Date())return alert("تاریخ پایان باید امروز یا بعد از امروز باشد.");
+ activeStore().crmOffers.unshift({id:uid(),title,code,target,description,expires,active:true,createdAt:new Date().toISOString()});saveData();
+ ["v23OfferTitle","v23OfferCode","v23OfferTarget","v23OfferDescription","v23OfferExpiry"].forEach(id=>$(id).value="");v23RenderOffers();alert("پیشنهاد اختصاصی ثبت شد.");
+}
+function v23RenderOffers(){
+ v23EnsureCRM();const items=activeStore().crmOffers;
+ $("v23OffersTable").innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>عنوان</th><th>کد</th><th>مخاطب</th><th>اعتبار</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.title)}<div class="muted">${esc(o.description||"")}</div></td><td><b>${esc(o.code)}</b></td><td>${esc(o.target||"همه مشتریان")}</td><td>${esc(o.expires||"بدون تاریخ پایان")}</td><td>${o.active?"فعال":"غیرفعال"}</td><td><button class="small secondary" onclick="v23ToggleOffer('${esc(o.id)}')">${o.active?"غیرفعال‌سازی":"فعال‌سازی"}</button> <button class="small danger" onclick="v23DeleteOffer('${esc(o.id)}')">حذف</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">هنوز پیشنهادی ساخته نشده است.</div>';
+}
+function v23ToggleOffer(id){v23EnsureCRM();const o=activeStore().crmOffers.find(x=>x.id===id);if(!o)return;o.active=!o.active;saveData();v23RenderOffers()}
+function v23DeleteOffer(id){if(!confirm("این پیشنهاد حذف شود؟"))return;v23EnsureCRM();activeStore().crmOffers=activeStore().crmOffers.filter(x=>x.id!==id);saveData();v23RenderOffers()}
+function v23RenderCustomerOffers(){
+ const host=$("v23CustomerOffers");if(!host||currentAccount?.accountType!=="customer")return;v23EnsureCRM();
+ const st=customerState(),username=String(currentAccount.username||"").toLowerCase(),phone=String(st.profile?.phone||"").toLowerCase(),today=new Date().toISOString().slice(0,10);
+ const offers=activeStore().crmOffers.filter(o=>o.active!==false&&(!o.expires||o.expires>=today)&&(!o.target||o.target===username||o.target===phone));
+ host.innerHTML=offers.length?offers.map(o=>`<article class="v23-offer-card"><span class="v23-chip">پیشنهاد ویژه فروشگاه</span><h3>${esc(o.title)}</h3><p>${esc(o.description||"این پیشنهاد برای خرید بعدی تو آماده شده است.")}</p><div class="row"><div><small class="muted">کد تخفیف</small><div class="v23-offer-code">${esc(o.code)}</div></div><div class="muted">${o.expires?"اعتبار تا: "+esc(o.expires):"بدون تاریخ پایان"}</div><button class="small secondary" onclick="v23CopyOffer('${esc(o.code)}')">کپی کد</button></div></article>`).join(""):'<div class="customer-info-card"><div class="empty">فعلاً پیشنهاد اختصاصی فعالی برای حساب تو وجود ندارد.</div></div>';
+}
+function v23CopyOffer(code){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(code).then(()=>alert("کد کپی شد.")).catch(()=>alert("کد تخفیف: "+code))}else alert("کد تخفیف: "+code)}
+const v23BaseShowPage=showPage;showPage=function(page){v23BaseShowPage(page);if(page==="crm")v23RenderCRM()};
+const v23BaseShowCustomerPage=showCustomerPage;showCustomerPage=function(page){v23BaseShowCustomerPage(page);if(page==="offers")v23RenderCustomerOffers()};
+
 </script>
 
 </body>
