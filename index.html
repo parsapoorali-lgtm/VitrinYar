@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ویترین‌یار | مدیریت هوشمند فروشگاه اینترنتی</title>
+<title>ویترین‌یار | پنل هوشمند فروشگاه · نسخه ۲۴</title>
 <meta name="description" content="ویترین‌یار؛ پنل فارسی مدیریت محصولات، سفارش‌ها، ویترین آنلاین و پشتیبانی فروشگاه.">
 <meta name="theme-color" content="#101b2d">
-<meta name="application-name" content="VitrinYar v22">
+<meta name="application-name" content="VitrinYar v24">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ویترین‌یار | مدیریت هوشمند فروشگاه اینترنتی">
 <meta property="og:description" content="مدیریت محصولات، سفارش‌ها و ویترین فروشگاه در یک پنل فارسی.">
@@ -234,7 +234,7 @@ img,video,canvas,svg{max-width:100%;}
 
 .customer-rating{display:flex;align-items:center;gap:5px;color:#946d25;font-size:12px;margin:6px 0}.customer-review-box{background:#fffdf8;border:1px solid #e8dfce;border-radius:14px;padding:15px;margin-top:16px}.customer-review-box textarea{min-height:82px}.customer-notice{background:#fffdf8;border:1px solid #e8dfce;border-right:4px solid #bd9345;border-radius:12px;padding:13px;margin:9px 0}.customer-notice.unread{background:#fbf4e5}.customer-notice small{display:block;color:#85806f;margin-top:6px}.customer-rating-stars{color:#b58b3b;font-size:16px;letter-spacing:2px}
 
-/* VitrinYar v22 delivery and operations */
+/* VitrinYar v24 delivery and operations */
 .v22-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;margin:0 0 18px;border-radius:20px;background:linear-gradient(115deg,#101d31,#2d4058 70%,#6b552e);color:#fff}
 .v22-hero h2{margin:6px 0;font-size:23px}.v22-hero p{margin:0;color:#e0e5ec;font-size:13px;line-height:1.9}.v22-kicker{font-size:10px;color:#e8c980;letter-spacing:1px}.v22-hero-icon{font-size:44px;background:#ffffff16;border:1px solid #d9bb7540;border-radius:17px;padding:12px}
 .v22-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.v22-period-grid article{padding:16px;background:#f8f3e8;border:1px solid #e8dfce;border-radius:13px}.v22-period-grid span,.v22-period-grid small{display:block;color:#77715f;font-size:12px}.v22-period-grid b{display:block;font-size:21px;color:#8f6b29;margin:9px 0}.v22-period-grid small{font-size:11px}
@@ -282,7 +282,7 @@ img,video,canvas,svg{max-width:100%;}
 
 <div id="appRoot" class="app">
 <aside class="sidebar">
-  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v22</small></div>
+  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v24</small></div>
   <div class="nav-title">مدیریت فروشگاه</div>
   <div class="nav">
     <button class="active" data-page="dashboard">▦ داشبورد</button>
@@ -292,6 +292,7 @@ img,video,canvas,svg{max-width:100%;}
      <button data-page="reports">▥ گزارش‌ها</button>
      <button data-page="marketing">٪ تخفیف‌ها</button>
      <button data-page="expenses">◉ هزینه‌ها</button>
+    <button data-page="finance">▣ امور مالی و پرداخت</button>
      <button data-page="customers">♙ مشتریان</button>
      <button data-page="crm">✦ ارتباط با مشتریان</button>
     <button data-page="shop">◈ ویترین فروشگاه</button>
@@ -585,6 +586,7 @@ img,video,canvas,svg{max-width:100%;}
       <button data-cpage="shop" onclick="showCustomerPage('shop')">▦ فروشگاه</button>
       <button data-cpage="cart" onclick="showCustomerPage('cart')">🛒 سبد خرید <span id="customerCartCount" class="nav-count">۰</span></button>
       <button data-cpage="orders" onclick="showCustomerPage('orders')">▤ سفارش‌ها</button>
+      <button data-cpage="billing" onclick="showCustomerPage('billing')">▣ صورتحساب‌ها</button>
       <button data-cpage="offers" onclick="showCustomerPage('offers')">🎁 پیشنهادهای من</button>
       <button data-cpage="notifications" onclick="showCustomerPage('notifications')">♧ اعلان‌ها <span id="customerNotificationCount" class="nav-count">۰</span></button>
       <button data-cpage="favorites" onclick="showCustomerPage('favorites')">♡ علاقه‌مندی‌ها</button>
@@ -620,13 +622,20 @@ img,video,canvas,svg{max-width:100%;}
     <section id="customer-returns-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>درخواست مرجوعی یا پیگیری</h2><p>برای سفارش‌های ثبت‌شده درخواست بررسی ارسال کن؛ این بخش آزمایشی و محلی است.</p></div></div><div class="customer-profile-card"><label>سفارش</label><select id="v21ReturnOrder"></select><label>دلیل درخواست</label><select id="v21ReturnReason"><option>کالا با توضیحات مطابقت ندارد</option><option>کالای آسیب‌دیده یا معیوب</option><option>دریافت کالای اشتباه</option><option>سایر موارد</option></select><label>توضیحات</label><textarea id="v21ReturnNote" maxlength="500"></textarea><button style="margin-top:10px" onclick="v21SubmitReturn()">ثبت درخواست بررسی</button></div><div class="customer-profile-card"><h3>درخواست‌های من</h3><div id="v21ReturnHistory"></div></div></section>
     <section id="customer-addresses-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>دفترچه نشانی‌ها</h2><p>چند نشانی تحویل را ذخیره کن و هنگام خرید از آن‌ها استفاده کن.</p></div></div><div class="customer-profile-card"><input id="v21AddressEditId" type="hidden"><div class="form-grid"><div><label>عنوان نشانی</label><input id="v21AddressTitle" maxlength="40" placeholder="خانه، محل کار..."></div><div><label>نام تحویل‌گیرنده</label><input id="v21AddressRecipient" maxlength="70"></div><div><label>شماره تماس</label><input id="v21AddressPhone" maxlength="25"></div><div><label>شهر</label><input id="v21AddressCity" maxlength="50"></div></div><label>نشانی کامل</label><textarea id="v21AddressText" maxlength="400"></textarea><div class="row" style="margin-top:10px"><button onclick="v21SaveAddress()">ذخیره نشانی</button><button class="secondary" onclick="v21ResetAddress()">پاک‌کردن فرم</button></div></div><div id="v21AddressList"></div></section>
 
+    <section id="customer-billing-page" class="customer-page hidden">
+      <div class="customer-section-heading"><div><h2>صورتحساب‌ها و پرداخت‌ها</h2><p>مبالغ و وضعیت سفارش‌های ثبت‌شده در حساب خودت.</p></div></div>
+      <div class="v24-customer-billing-summary" id="v24CustomerBillingSummary"></div>
+      <div id="v24CustomerBillingList"></div>
+      <div class="v24-info-note">پرداخت آنلاین هنوز به درگاه بانکی متصل نیست. این صفحه فقط سوابق محلی سفارش‌ها را نشان می‌دهد؛ هیچ مبلغی در این نسخه جابه‌جا نمی‌شود.</div>
+    </section>
+
     <section id="customer-offers-page" class="customer-page hidden">
       <div class="customer-section-heading"><div><h2>پیشنهادهای ویژه من</h2><p>تخفیف‌ها و پیشنهادهایی که فروشگاه برایت در نظر گرفته است.</p></div></div>
       <div id="v23CustomerOffers"></div>
     </section>
 
     <section id="customer-detail-page" class="customer-page hidden"><div id="customerProductDetail"></div></section>
-    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۳ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
+    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۴ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
 <script>
@@ -1242,7 +1251,7 @@ if($("expenseDate"))$("expenseDate").value=new Date().toISOString().slice(0,10);
 
 </script>
 <style>
-/* VitrinYar v22 — professional operations suite */
+/* VitrinYar v24 — professional operations suite */
 :root{--v21-ink:#17263b;--v21-gold:#c5a15a;--v21-soft:#f7f3e9;--v21-border:#e8dfcd;--v21-green:#26775a;--v21-red:#b94b50}
 .v21-page-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;margin:0 0 18px;border-radius:20px;background:linear-gradient(115deg,#101d31,#263a56);color:#fff;box-shadow:0 14px 35px #15243b20}
 .v21-page-intro h2{margin:5px 0 8px;font-size:23px}.v21-page-intro p{margin:0;color:#d4dbe5;line-height:1.9;font-size:13px}.v21-kicker{font-size:11px;color:#e4c47f;letter-spacing:.5px}.v21-intro-icon{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:#d2ae6425;color:#e6c77e;font-size:30px;flex-shrink:0}
@@ -1252,7 +1261,7 @@ if($("expenseDate"))$("expenseDate").value=new Date().toISOString().slice(0,10);
 @media(max-width:650px){.v21-page-intro{padding:17px}.v21-page-intro h2{font-size:19px}.v21-intro-icon{width:48px;height:48px;font-size:23px}.v21-task{align-items:flex-start;flex-direction:column}.v21-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v21-reward-hero{padding:18px}.v21-reward-hero strong{font-size:30px}.v21-reward-mark{font-size:45px}}
 </style>
 <script>
-/* ---------- VitrinYar v22: local data layer ---------- */
+/* ---------- VitrinYar v24: local data layer ---------- */
 const V21_KEY="vitrinyar_v21_data_v1";
 function v21BlankData(){return {stores:{},audit:[]};}
 function v21ReadAll(){try{const x=JSON.parse(localStorage.getItem(V21_KEY)||"null");return x&&typeof x==="object"?{stores:x.stores||{},audit:Array.isArray(x.audit)?x.audit:[]}:v21BlankData();}catch(e){return v21BlankData();}}
@@ -1368,7 +1377,7 @@ switchStore=function(id){v21BaseSwitchStore(id);};
 </script>
 
 <script>
-/* ---------- VitrinYar v22: delivery, shipment tracking and period reports ---------- */
+/* ---------- VitrinYar v24: delivery, shipment tracking and period reports ---------- */
 const V22_KEY="vitrinyar_v22_shipping_v1";
 function v22Blank(){return {stores:{}}}
 function v22Read(){try{const x=JSON.parse(localStorage.getItem(V22_KEY)||"null");return x&&typeof x==="object"?{stores:x.stores||{}}:v22Blank()}catch(e){return v22Blank()}}
@@ -1541,6 +1550,89 @@ function v23CopyOffer(code){if(navigator.clipboard?.writeText){navigator.clipboa
 const v23BaseShowPage=showPage;showPage=function(page){v23BaseShowPage(page);if(page==="crm")v23RenderCRM()};
 const v23BaseShowCustomerPage=showCustomerPage;showCustomerPage=function(page){v23BaseShowCustomerPage(page);if(page==="offers")v23RenderCustomerOffers()};
 
+</script>
+
+
+<style>
+/* VitrinYar v24 — refreshed visual system */
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#17243a;--muted:#758198;--primary:#5367e8;--primary2:#4052ce;--line:#e4e9f2;--green:#168765;--red:#d34f64;--v24-navy:#111d33;--v24-gold:#d7b56d}
+body{background:radial-gradient(ellipse at 10% 0%,#e9edff 0,transparent 36%),linear-gradient(180deg,#f6f8fc,#eef2f8);color:#18263c}
+.sidebar{background:linear-gradient(180deg,#101b30 0%,#1b2b47 58%,#253b59 100%);box-shadow:8px 0 34px #14233b18}
+.logo{letter-spacing:.3px}.logo span{color:#e0bf79}
+.nav button{border:1px solid transparent;transition:background .18s,border-color .18s,transform .18s}
+.nav button:hover{background:#ffffff14;border-color:#ffffff20;transform:translateX(-2px)}
+.nav button.active{background:linear-gradient(100deg,#d6b36c30,#ffffff12);border-color:#d6b36c55;color:#ffe4a8;box-shadow:inset -3px 0 #d6b36c}
+.main{padding:24px 26px 40px}
+.topbar{background:#ffffffd9;backdrop-filter:blur(14px);border:1px solid #e5eaf2;border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px #1a2c4b0a;margin-bottom:20px}
+.topbar h1{font-size:22px;letter-spacing:-.3px}
+.panel,.stat,.customer-info-card,.customer-profile-card,.customer-stats article{border:1px solid #e5eaf2!important;border-radius:18px!important;box-shadow:0 10px 30px #1b2b4708!important}
+.panel{padding:19px;background:linear-gradient(180deg,#fff,#fcfdff)}
+.stat{background:linear-gradient(145deg,#fff,#f8faff);padding:17px}
+button{border-radius:12px;box-shadow:0 5px 13px #5367e81c;transition:transform .16s,box-shadow .16s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #5367e82b}
+button.secondary{box-shadow:none;background:#eef1ff;color:#4658d1}
+input,textarea,select{border-radius:12px;border-color:#dfe5ef;background:#fbfcff;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#7180ed;box-shadow:0 0 0 3px #7180ed20}
+.customer-wrap{max-width:1240px;padding:8px 0 24px}
+.customer-header{border-radius:18px;box-shadow:0 10px 30px #1b2b4709}
+.customer-hero{background:radial-gradient(circle at 85% 10%,#ffffff18,transparent 24%),linear-gradient(120deg,#101d33,#263d61 72%,#5b4b37);box-shadow:0 16px 40px #17243a20}
+.customer-nav{border-radius:16px;box-shadow:0 8px 24px #17243a08}
+.customer-nav button.active{background:#edf0ff;color:#4b5cda}
+.customer-product-card{border-radius:18px;box-shadow:0 10px 25px #1822350b;transition:transform .18s,box-shadow .18s}
+.customer-product-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px #18223516}
+.v24-hero{padding:24px;border-radius:21px;color:#fff;background:radial-gradient(circle at 85% 5%,#ffffff22,transparent 25%),linear-gradient(120deg,#101d33,#2c4264 70%,#6a5738);margin-bottom:16px;box-shadow:0 16px 35px #15243b18}
+.v24-hero h2{margin:8px 0;font-size:23px}.v24-hero p{margin:0;color:#e3e9f2;line-height:1.9;font-size:13px}.v24-kicker{font-size:11px;color:#f0d99e;letter-spacing:.5px}
+.v24-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.v24-kpi{padding:17px;border-radius:17px;background:linear-gradient(145deg,#fff,#f8faff);border:1px solid #e4e9f2;min-width:0}
+.v24-kpi span,.v24-kpi small{display:block;color:#758198;font-size:11px}.v24-kpi strong{display:block;font-size:clamp(16px,2vw,22px);margin:9px 0;color:#1c2c45;overflow-wrap:anywhere}.v24-kpi small{font-size:10px}
+.v24-two-col{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:start}
+.v24-gateway{padding:18px;border:1px solid #e6eaf2;border-radius:17px;background:linear-gradient(150deg,#fff,#f8faff)}
+.v24-gateway-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v24-provider-mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fff3e8;color:#b56b24;font-weight:900;font-size:19px;border:1px solid #f0dfcc}
+.v24-status{display:inline-block;padding:5px 10px;border-radius:30px;font-size:11px;background:#fff2df;color:#95611e}.v24-info-note{margin-top:14px;padding:13px 15px;border-radius:13px;background:#f0f3ff;color:#56617d;font-size:12px;line-height:1.9;border:1px solid #e0e6ff}
+.v24-ledger-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #edf0f5}.v24-ledger-row:last-child{border-bottom:0}.v24-ledger-row b{display:block;font-size:13px}.v24-ledger-row small{color:#7d8799;font-size:11px}.v24-amount-in{color:#168765;font-weight:800}.v24-amount-out{color:#c14e5c;font-weight:800}
+.v24-bars{display:flex;align-items:flex-end;gap:9px;height:150px;padding:12px 4px 0;border-bottom:1px solid #e6eaf1}.v24-bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:7px}.v24-bar i{display:block;width:min(100%,36px);min-height:4px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#8290f1,#5367e8)}.v24-bar small{font-size:10px;color:#7a8497;white-space:nowrap}
+.v24-customer-billing-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.v24-customer-billing-summary article{padding:15px;border:1px solid #e5eaf2;border-radius:15px;background:#fff}.v24-customer-billing-summary small{display:block;color:#7b8597}.v24-customer-billing-summary b{display:block;margin-top:8px;font-size:18px}
+@media(max-width:900px){.main{padding:16px}.v24-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v24-two-col{grid-template-columns:1fr}}
+@media(max-width:650px){.main{padding:12px}.topbar{padding:12px}.topbar h1{font-size:18px}.v24-hero{padding:17px}.v24-hero h2{font-size:19px}.v24-grid{gap:8px}.v24-kpi{padding:12px}.v24-customer-billing-summary{grid-template-columns:1fr}.customer-hero{padding:20px}.customer-hero-mark{width:85px;height:85px;font-size:42px}}
+</style>
+<script>
+/* VitrinYar v24: local finance tools + payment-provider readiness (no live payment). */
+(function(){
+ const V24_KEY="vitrinyar_v24_finance_v1";
+ const v24StoreId=()=>String(activeStore()?.id||"default");
+ function v24All(){try{const x=JSON.parse(localStorage.getItem(V24_KEY)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}}
+ function v24Data(){const all=v24All(),id=v24StoreId();if(!all[id])all[id]={ledger:[],gateway:{provider:"zarinpal",mode:"sandbox",enabled:false}};if(!Array.isArray(all[id].ledger))all[id].ledger=[];if(!all[id].gateway)all[id].gateway={provider:"zarinpal",mode:"sandbox",enabled:false};return all[id]}
+ function v24Save(d){const all=v24All();all[v24StoreId()]=d;try{localStorage.setItem(V24_KEY,JSON.stringify(all));return true}catch(e){alert("فضای ذخیره‌سازی مرورگر کافی نیست.");return false}}
+ const v24Date=x=>x?new Date(x).toLocaleDateString("fa-IR"):"—";
+ function v24MonthSales(){const rows=Array.from({length:6},(_,i)=>{const d=new Date();d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const total=activeStore().orders.filter(o=>o.status!=="لغو شده"&&String(o.date||"").slice(0,7)===key).reduce((n,o)=>n+Number(o.total||0),0);return {label:d.toLocaleDateString("fa-IR",{month:"short"}),total}});const max=Math.max(1,...rows.map(x=>x.total));return rows.map(x=>`<div class="v24-bar"><i style="height:${Math.max(4,Math.round(x.total/max*100))}%" title="${money(x.total)}"></i><small>${x.label}</small></div>`).join("")}
+ window.v24RenderFinance=function(){
+  const s=activeStore(),d=v24Data(),ledger=d.ledger.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))),revenue=storeRevenue(s),cost=storeCost(s),profit=storeProfit(s),expenses=ledger.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0),income=ledger.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),pending=s.orders.filter(o=>["در انتظار","در حال آماده‌سازی","آماده ارسال"].includes(o.status)).reduce((n,o)=>n+Number(o.total||0),0);
+  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+  put("v24Revenue",money(revenue+income));put("v24Profit",money(profit+income-expenses));put("v24Costs",money(cost+expenses));put("v24Pending",money(pending));
+  const host=$("v24LedgerList");if(host)host.innerHTML=ledger.length?ledger.slice(0,40).map(x=>`<div class="v24-ledger-row"><div><b>${esc(x.title)}</b><small>${esc(x.category||"عمومی")} · ${v24Date(x.date)}</small></div><div class="row" style="flex:0 0 auto"><strong class="${x.type==="income"?"v24-amount-in":"v24-amount-out"}">${x.type==="income"?"+":"−"}${money(x.amount)}</strong><button class="small danger" onclick="v24DeleteLedger('${esc(x.id)}')">حذف</button></div></div>`).join(""):'<div class="empty">هنوز تراکنش دستی ثبت نشده است.</div>';
+  const g=d.gateway||{};put("v24GatewayMode",g.mode==="sandbox"?"حالت آزمایشی انتخاب شده":"حالت واقعی انتخاب نشده");put("v24GatewayStatus",g.enabled?"آماده‌سازی آزمایشی":"متصل نیست");
+  const chart=$("v24SalesChart");if(chart)chart.innerHTML=v24MonthSales();
+ };
+ window.v24AddLedger=function(){const title=$("v24LedgerTitle").value.trim(),amount=Number($("v24LedgerAmount").value),type=$("v24LedgerType").value,date=$("v24LedgerDate").value||new Date().toISOString().slice(0,10),category=$("v24LedgerCategory").value;if(!title||!Number.isFinite(amount)||amount<=0)return alert("عنوان و مبلغ معتبر وارد کن.");const d=v24Data();d.ledger.unshift({id:uid(),title,amount:Math.round(amount),type,date,category,createdAt:new Date().toISOString()});if(!v24Save(d))return;$("v24LedgerTitle").value="";$("v24LedgerAmount").value="";v24RenderFinance();alert("تراکنش در دفتر مالی محلی ثبت شد.")};
+ window.v24DeleteLedger=function(id){if(!confirm("این ردیف از دفتر مالی حذف شود؟"))return;const d=v24Data();d.ledger=d.ledger.filter(x=>x.id!==id);v24Save(d);v24RenderFinance()};
+ window.v24ExportLedger=function(){const rows=[["عنوان","نوع","دسته‌بندی","مبلغ تومان","تاریخ"],...v24Data().ledger.map(x=>[x.title,x.type==="income"?"درآمد":"هزینه",x.category,x.amount,x.date])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="vitrinyar-finance.csv";a.click();URL.revokeObjectURL(url)};
+ window.v24ShowBilling=function(){const orders=customerOrders(),sum=orders.reduce((n,o)=>n+Number(o.total||0),0),paid=orders.filter(o=>o.paymentStatus==="paid").reduce((n,o)=>n+Number(o.total||0),0);const summary=$("v24CustomerBillingSummary"),host=$("v24CustomerBillingList");if(summary)summary.innerHTML=`<article><small>مجموع سفارش‌ها</small><b>${money(sum)}</b></article><article><small>پرداخت تأییدشده در سیستم</small><b>${money(paid)}</b></article>`;if(host)host.innerHTML=orders.length?orders.map(o=>`<article class="customer-order-card"><div class="customer-order-top"><b>سفارش ${esc(o.checkoutGroup||o.id)}</b><span class="customer-status">${esc(o.status||"در انتظار")}</span></div><div class="muted">${esc(o.productName||"سفارش فروشگاه")} · ${v24Date(o.date)}</div><div class="row" style="justify-content:space-between;margin-top:10px"><b>${money(o.total)}</b><small class="muted">${o.paymentStatus==="paid"?"پرداخت تأییدشده":"پرداخت آنلاین ثبت نشده"}</small></div></article>`).join(""):'<div class="empty">هنوز صورتحسابی برای این حساب ثبت نشده است.</div>'};
+ function v24Install(){
+  const nav=document.querySelector('.nav');if(nav&&!document.querySelector('[data-page="finance"]')){const b=document.createElement('button');b.dataset.page='finance';b.textContent='▣ امور مالی و پرداخت';b.addEventListener('click',()=>showPage('finance'));const anchor=nav.querySelector('[data-page="expenses"]');if(anchor)anchor.after(b);else nav.appendChild(b)}
+  const main=document.querySelector('.main');if(main&&!$("page-finance")){const sec=document.createElement('section');sec.id='page-finance';sec.className='page';sec.innerHTML=`
+   <div class="v24-hero"><span class="v24-kicker">VITRINYAR · FINANCE SUITE</span><h2>مرکز مالی و پرداخت ویترین‌یار</h2><p>نمای کلی درآمد، هزینه، سود تقریبی، سفارش‌های در انتظار و دفتر ثبت مالی فروشگاه.</p></div>
+   <div class="v24-grid"><article class="v24-kpi"><span>فروش ثبت‌شده</span><strong id="v24Revenue">۰ تومان</strong><small>بر اساس سفارش‌ها و درآمد دستی</small></article><article class="v24-kpi"><span>سود تقریبی</span><strong id="v24Profit">۰ تومان</strong><small>محاسبه محلی بر اساس داده‌های فعلی</small></article><article class="v24-kpi"><span>هزینه‌ها</span><strong id="v24Costs">۰ تومان</strong><small>هزینه کالا و دفتر مالی</small></article><article class="v24-kpi"><span>مبالغ سفارش‌های در جریان</span><strong id="v24Pending">۰ تومان</strong><small>سفارش‌های هنوز تحویل‌نشده</small></article></div>
+   <div class="v24-two-col"><div class="panel"><h3>دفتر درآمد و هزینه</h3><div class="form-grid"><div><label>شرح تراکنش</label><input id="v24LedgerTitle" maxlength="90" placeholder="مثلاً هزینه بسته‌بندی"></div><div><label>نوع</label><select id="v24LedgerType"><option value="expense">هزینه</option><option value="income">درآمد</option></select></div><div><label>مبلغ (تومان)</label><input id="v24LedgerAmount" type="number" min="1" placeholder="مبلغ"></div><div><label>دسته‌بندی</label><select id="v24LedgerCategory"><option>عملیات فروشگاه</option><option>تبلیغات</option><option>بسته‌بندی</option><option>ارسال</option><option>خرید کالا</option><option>درآمد متفرقه</option><option>سایر</option></select></div><div><label>تاریخ</label><input id="v24LedgerDate" type="date"></div></div><button style="margin-top:12px" onclick="v24AddLedger()">ثبت در دفتر مالی</button><button class="secondary" style="margin:12px 6px 0" onclick="v24ExportLedger()">خروجی CSV</button><div id="v24LedgerList" style="margin-top:14px"></div></div>
+   <div><div class="panel"><h3>روند فروش شش ماه اخیر</h3><div id="v24SalesChart" class="v24-bars"></div><p class="muted" style="font-size:11px">نمودار از تاریخ سفارش‌های ذخیره‌شده ساخته می‌شود؛ داده نمونه به آن اضافه نشده است.</p></div>
+   <div class="v24-gateway" style="margin-top:14px"><div class="v24-gateway-head"><div class="v24-provider-mark">ZP</div><div style="flex:1"><b>درگاه زرین‌پال</b><div class="muted" style="font-size:11px">درگاه پیشنهادی برای بررسی اتصال در نسخه سروری</div></div><span class="v24-status" id="v24GatewayStatus">متصل نیست</span></div><p class="muted" style="font-size:12px;line-height:1.9">حالت انتخابی: <b id="v24GatewayMode">آزمایشی</b>. این نسخه فقط پنل آماده‌سازی را دارد و به زرین‌پال درخواست پرداخت نمی‌فرستد.</p><div class="v24-info-note">برای اتصال واقعی باید API از بک‌اند اجرا شود، شناسه پذیرنده فقط در متغیر محرمانه سرور بماند و نتیجه پرداخت با درخواست Verify از سمت سرور تأیید شود. قراردادن کلید در این فایل HTML امن نیست.</div><p style="margin:12px 0 0"><a href="https://www.zarinpal.com/docs/" target="_blank" rel="noopener">مستندات رسمی زرین‌پال</a> · <a href="https://www.zarinpal.com/panel/" target="_blank" rel="noopener">پنل پذیرندگان</a></p></div></div></div>
+   <div class="v24-info-note">اطلاعات دفتر مالی این نسخه فقط در حافظه همین مرورگر ذخیره می‌شود. گزارش‌ها برای حسابداری رسمی یا تسویه بانکی کافی نیستند و باید با اسناد واقعی تطبیق داده شوند.</div>`;main.appendChild(sec)}
+  const cnav=document.querySelector('.customer-nav');if(cnav&&!cnav.querySelector('[data-cpage="billing"]')){const b=document.createElement('button');b.dataset.cpage='billing';b.textContent='▣ صورتحساب‌ها';b.onclick=()=>showCustomerPage('billing');const a=cnav.querySelector('[data-cpage="orders"]');if(a)a.after(b);else cnav.appendChild(b)}
+  const cwrap=document.querySelector('.customer-wrap');if(cwrap&&!$("customer-billing-page")){const sec=document.createElement('section');sec.id='customer-billing-page';sec.className='customer-page hidden';sec.innerHTML=`<div class="customer-section-heading"><div><h2>صورتحساب‌ها و پرداخت‌ها</h2><p>مبالغ و وضعیت سفارش‌های ثبت‌شده در حساب خودت.</p></div></div><div class="v24-customer-billing-summary" id="v24CustomerBillingSummary"></div><div id="v24CustomerBillingList"></div><div class="v24-info-note">پرداخت آنلاین هنوز متصل نیست؛ این صفحه فقط سوابق محلی سفارش‌ها را نمایش می‌دهد.</div>`;cwrap.appendChild(sec)}
+ }
+ const baseShow=window.showPage;window.showPage=function(page){baseShow(page);if(page==='finance')v24RenderFinance()};
+ const baseCustomer=window.showCustomerPage;window.showCustomerPage=function(page){baseCustomer(page);if(page==='billing')v24ShowBilling()};
+ document.addEventListener('DOMContentLoaded',v24Install);if(document.readyState!=='loading')v24Install();
+})();
 </script>
 
 </body>
