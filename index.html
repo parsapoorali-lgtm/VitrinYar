@@ -6,7 +6,7 @@
 <title>ویترین‌یار | مدیریت هوشمند فروشگاه اینترنتی</title>
 <meta name="description" content="ویترین‌یار؛ پنل فارسی مدیریت محصولات، سفارش‌ها، ویترین آنلاین و پشتیبانی فروشگاه.">
 <meta name="theme-color" content="#101b2d">
-<meta name="application-name" content="VitrinYar v21">
+<meta name="application-name" content="VitrinYar v22">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ویترین‌یار | مدیریت هوشمند فروشگاه اینترنتی">
 <meta property="og:description" content="مدیریت محصولات، سفارش‌ها و ویترین فروشگاه در یک پنل فارسی.">
@@ -233,6 +233,14 @@ img,video,canvas,svg{max-width:100%;}
 
 
 .customer-rating{display:flex;align-items:center;gap:5px;color:#946d25;font-size:12px;margin:6px 0}.customer-review-box{background:#fffdf8;border:1px solid #e8dfce;border-radius:14px;padding:15px;margin-top:16px}.customer-review-box textarea{min-height:82px}.customer-notice{background:#fffdf8;border:1px solid #e8dfce;border-right:4px solid #bd9345;border-radius:12px;padding:13px;margin:9px 0}.customer-notice.unread{background:#fbf4e5}.customer-notice small{display:block;color:#85806f;margin-top:6px}.customer-rating-stars{color:#b58b3b;font-size:16px;letter-spacing:2px}
+
+/* VitrinYar v22 delivery and operations */
+.v22-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;margin:0 0 18px;border-radius:20px;background:linear-gradient(115deg,#101d31,#2d4058 70%,#6b552e);color:#fff}
+.v22-hero h2{margin:6px 0;font-size:23px}.v22-hero p{margin:0;color:#e0e5ec;font-size:13px;line-height:1.9}.v22-kicker{font-size:10px;color:#e8c980;letter-spacing:1px}.v22-hero-icon{font-size:44px;background:#ffffff16;border:1px solid #d9bb7540;border-radius:17px;padding:12px}
+.v22-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.v22-period-grid article{padding:16px;background:#f8f3e8;border:1px solid #e8dfce;border-radius:13px}.v22-period-grid span,.v22-period-grid small{display:block;color:#77715f;font-size:12px}.v22-period-grid b{display:block;font-size:21px;color:#8f6b29;margin:9px 0}.v22-period-grid small{font-size:11px}
+.v22-shipping-choice{margin:14px 0;padding:14px;background:#f8f3e8;border:1px solid #e8dfce;border-radius:13px}.v22-shipping-choice h4{margin:0 0 9px}.v22-shipping-choice .v22-choice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.v22-shipping-choice .muted{line-height:1.8}.v22-tracking{margin-top:10px;padding:12px;background:#f8f3e8;border-radius:11px;line-height:1.9;font-size:12px}.v22-tracking-steps{display:flex;gap:5px;margin:8px 0}.v22-tracking-steps i{height:6px;flex:1;background:#e4ddcf;border-radius:10px}.v22-tracking-steps i.done{background:#b58b3b}.v22-method-badge{display:inline-block;background:#f2ead8;color:#785b26;padding:4px 8px;border-radius:15px;font-size:11px}
+@media(max-width:700px){.v22-hero{padding:17px}.v22-hero h2{font-size:19px}.v22-period-grid{grid-template-columns:1fr}.v22-period-grid article{padding:12px}.v22-shipping-choice .v22-choice-row{grid-template-columns:1fr}.v22-hero-icon{font-size:30px}}
+
 </style>
 </head>
 <body>
@@ -260,12 +268,13 @@ img,video,canvas,svg{max-width:100%;}
 
 <div id="appRoot" class="app">
 <aside class="sidebar">
-  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v21</small></div>
+  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v22</small></div>
   <div class="nav-title">مدیریت فروشگاه</div>
   <div class="nav">
     <button class="active" data-page="dashboard">▦ داشبورد</button>
     <button data-page="products">▣ محصولات</button>
     <button data-page="orders">▤ سفارش‌ها</button>
+    <button data-page="shipping">🚚 ارسال و مرسوله‌ها</button>
      <button data-page="reports">▥ گزارش‌ها</button>
      <button data-page="marketing">٪ تخفیف‌ها</button>
      <button data-page="expenses">◉ هزینه‌ها</button>
@@ -419,7 +428,15 @@ img,video,canvas,svg{max-width:100%;}
     <div class="grid"><div class="stat"><small>فروش این ماه</small><strong id="reportMonthSales">۰</strong></div><div class="stat"><small>تعداد سفارش این ماه</small><strong id="reportMonthOrders">۰</strong></div><div class="stat"><small>هزینه ثبت‌شده</small><strong id="reportExpenses">۰</strong></div><div class="stat"><small>سود تقریبی کل</small><strong id="reportNetProfit">۰</strong></div></div>
     <div class="panel" style="margin-top:16px"><h3>روند فروش شش ماه اخیر</h3><div id="salesChart" class="sales-chart"></div></div>
     <div class="panel"><h3>خلاصه عملکرد</h3><div id="reportSummary"></div></div>
+    <div class="panel v22-period-panel"><h3>گزارش فروش در بازه‌های زمانی</h3><div class="v22-period-grid">
+      <article><span>فروش امروز</span><b id="v22DailySales">۰</b><small id="v22DailyOrders">۰ سفارش</small></article>
+      <article><span>فروش ۷ روز اخیر</span><b id="v22WeeklySales">۰</b><small id="v22WeeklyOrders">۰ سفارش</small></article>
+      <article><span>فروش ۳۰ روز اخیر</span><b id="v22MonthlySales">۰</b><small id="v22MonthlyOrders">۰ سفارش</small></article>
+    </div><p class="muted">مبالغ بر اساس سفارش‌های غیرلغوشده و زمان ثبت آن‌ها محاسبه می‌شوند.</p></div>
   </section>
+
+
+
   <section id="page-marketing" class="page">
     <div class="panel"><h3>ساخت کد تخفیف</h3><div class="form-grid"><div><label>کد تخفیف</label><input id="couponCode" maxlength="20" placeholder="مثلاً OFF10"></div><div><label>نوع تخفیف</label><select id="couponType"><option value="percent">درصدی</option><option value="fixed">مبلغ ثابت (تومان)</option></select></div><div><label>مقدار تخفیف</label><input id="couponValue" type="number" min="1" placeholder="مثلاً 10"></div><div><label>حداقل مبلغ سفارش (تومان)</label><input id="couponMin" type="number" min="0" value="0"></div></div><button style="margin-top:12px" onclick="addCoupon()">ساخت کد تخفیف</button></div>
     <div class="panel"><h3>کدهای تخفیف فعال</h3><div id="couponsTable"></div></div>
@@ -446,7 +463,7 @@ img,video,canvas,svg{max-width:100%;}
       </div>
       <p class="notice" style="margin-top:15px">اطلاعات این برنامه فقط در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً فایل پشتیبان بگیر.</p>
     </div>
-    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۲۱ — پنل مشتری پیشرفته و پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
+    <div class="panel"><h3>درباره نسخه</h3><p class="muted">VitrinYar نسخه ۲۲ — پنل مشتری پیشرفته و پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
   </section>
 
   <section id="page-inventory" class="page">
@@ -484,6 +501,29 @@ img,video,canvas,svg{max-width:100%;}
   <section id="page-audit" class="page">
     <div class="v21-page-intro"><div><span class="v21-kicker">شفافیت عملیات</span><h2>دفتر فعالیت‌ها</h2><p>رویدادهای ثبت‌شده در این مرورگر برای پیگیری تغییرات مدیریتی.</p></div><div class="v21-intro-icon">◷</div></div>
     <div class="panel"><div class="row"><h3>رویدادهای اخیر</h3><button class="secondary small" onclick="v21ExportAudit()">خروجی CSV</button><button class="danger small" onclick="v21ClearAudit()">پاک‌سازی دفتر</button></div><div id="v21AuditTable" class="table-wrap"></div></div>
+  </section>
+
+
+  <section id="page-shipping" class="page">
+    <div class="v22-hero"><div><span class="v22-kicker">VITRINYAR DELIVERY</span><h2>ارسال و تحویل سفارش‌ها</h2><p>روش‌های تحویل، هزینه ارسال، زمان تقریبی و کدهای پیگیری را مدیریت کن.</p></div><div class="v22-hero-icon">🚚</div></div>
+    <div class="grid v22-stats">
+      <div class="stat"><small>روش‌های فعال ارسال</small><strong id="v22MethodCount">۰</strong></div>
+      <div class="stat"><small>در انتظار آماده‌سازی</small><strong id="v22PreparingCount">۰</strong></div>
+      <div class="stat"><small>در مسیر ارسال</small><strong id="v22InTransitCount">۰</strong></div>
+      <div class="stat"><small>تحویل‌شده</small><strong id="v22DeliveredCount">۰</strong></div>
+    </div>
+    <div class="panel"><h3>افزودن روش ارسال یا تحویل</h3>
+      <div class="form-grid">
+        <div><label>نام روش</label><input id="v22MethodName" maxlength="60" placeholder="مثلاً پیک شهری"></div>
+        <div><label>هزینه (تومان)</label><input id="v22MethodFee" type="number" min="0" value="0"></div>
+        <div><label>زمان تقریبی تحویل</label><input id="v22MethodEta" maxlength="80" placeholder="مثلاً ۱ تا ۲ روز کاری"></div>
+        <div><label>توضیحات مشتری</label><input id="v22MethodNote" maxlength="120" placeholder="مثلاً فقط محدوده شهر"></div>
+      </div>
+      <button style="margin-top:12px" onclick="v22AddMethod()">افزودن روش</button>
+    </div>
+    <div class="panel"><h3>روش‌های ارسال فروشگاه</h3><div id="v22MethodsTable" class="table-wrap"></div></div>
+    <div class="panel"><div class="row"><h3>مرسوله‌ها و سفارش‌های قابل پیگیری</h3><input id="v22ShipmentSearch" placeholder="جست‌وجوی مشتری، کد سفارش یا کد رهگیری" oninput="v22RenderShipping()"></div><div id="v22ShipmentsTable" class="table-wrap"></div></div>
+    <div class="panel"><h3>راهنمای وضعیت سفارش</h3><p class="muted">مدیر می‌تواند وضعیت سفارش را از بخش سفارش‌ها تغییر دهد. مشتری نیز مراحل ثبت، آماده‌سازی، ارسال و تحویل را در حساب خود می‌بیند.</p></div>
   </section>
 
 </main>
@@ -538,7 +578,7 @@ img,video,canvas,svg{max-width:100%;}
     <section id="customer-returns-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>درخواست مرجوعی یا پیگیری</h2><p>برای سفارش‌های ثبت‌شده درخواست بررسی ارسال کن؛ این بخش آزمایشی و محلی است.</p></div></div><div class="customer-profile-card"><label>سفارش</label><select id="v21ReturnOrder"></select><label>دلیل درخواست</label><select id="v21ReturnReason"><option>کالا با توضیحات مطابقت ندارد</option><option>کالای آسیب‌دیده یا معیوب</option><option>دریافت کالای اشتباه</option><option>سایر موارد</option></select><label>توضیحات</label><textarea id="v21ReturnNote" maxlength="500"></textarea><button style="margin-top:10px" onclick="v21SubmitReturn()">ثبت درخواست بررسی</button></div><div class="customer-profile-card"><h3>درخواست‌های من</h3><div id="v21ReturnHistory"></div></div></section>
     <section id="customer-addresses-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>دفترچه نشانی‌ها</h2><p>چند نشانی تحویل را ذخیره کن و هنگام خرید از آن‌ها استفاده کن.</p></div></div><div class="customer-profile-card"><input id="v21AddressEditId" type="hidden"><div class="form-grid"><div><label>عنوان نشانی</label><input id="v21AddressTitle" maxlength="40" placeholder="خانه، محل کار..."></div><div><label>نام تحویل‌گیرنده</label><input id="v21AddressRecipient" maxlength="70"></div><div><label>شماره تماس</label><input id="v21AddressPhone" maxlength="25"></div><div><label>شهر</label><input id="v21AddressCity" maxlength="50"></div></div><label>نشانی کامل</label><textarea id="v21AddressText" maxlength="400"></textarea><div class="row" style="margin-top:10px"><button onclick="v21SaveAddress()">ذخیره نشانی</button><button class="secondary" onclick="v21ResetAddress()">پاک‌کردن فرم</button></div></div><div id="v21AddressList"></div></section>
     <section id="customer-detail-page" class="customer-page hidden"><div id="customerProductDetail"></div></section>
-    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۱ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
+    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۲ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
 <script>
@@ -1153,7 +1193,7 @@ if($("expenseDate"))$("expenseDate").value=new Date().toISOString().slice(0,10);
 
 </script>
 <style>
-/* VitrinYar v21 — professional operations suite */
+/* VitrinYar v22 — professional operations suite */
 :root{--v21-ink:#17263b;--v21-gold:#c5a15a;--v21-soft:#f7f3e9;--v21-border:#e8dfcd;--v21-green:#26775a;--v21-red:#b94b50}
 .v21-page-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;margin:0 0 18px;border-radius:20px;background:linear-gradient(115deg,#101d31,#263a56);color:#fff;box-shadow:0 14px 35px #15243b20}
 .v21-page-intro h2{margin:5px 0 8px;font-size:23px}.v21-page-intro p{margin:0;color:#d4dbe5;line-height:1.9;font-size:13px}.v21-kicker{font-size:11px;color:#e4c47f;letter-spacing:.5px}.v21-intro-icon{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:#d2ae6425;color:#e6c77e;font-size:30px;flex-shrink:0}
@@ -1163,7 +1203,7 @@ if($("expenseDate"))$("expenseDate").value=new Date().toISOString().slice(0,10);
 @media(max-width:650px){.v21-page-intro{padding:17px}.v21-page-intro h2{font-size:19px}.v21-intro-icon{width:48px;height:48px;font-size:23px}.v21-task{align-items:flex-start;flex-direction:column}.v21-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v21-reward-hero{padding:18px}.v21-reward-hero strong{font-size:30px}.v21-reward-mark{font-size:45px}}
 </style>
 <script>
-/* ---------- VitrinYar v21: local data layer ---------- */
+/* ---------- VitrinYar v22: local data layer ---------- */
 const V21_KEY="vitrinyar_v21_data_v1";
 function v21BlankData(){return {stores:{},audit:[]};}
 function v21ReadAll(){try{const x=JSON.parse(localStorage.getItem(V21_KEY)||"null");return x&&typeof x==="object"?{stores:x.stores||{},audit:Array.isArray(x.audit)?x.audit:[]}:v21BlankData();}catch(e){return v21BlankData();}}
@@ -1277,5 +1317,129 @@ renderCustomerHome=function(){v21BaseRenderCustomerHome();const points=v21Custom
 const v21BaseSwitchStore=switchStore;
 switchStore=function(id){v21BaseSwitchStore(id);};
 </script>
+
+<script>
+/* ---------- VitrinYar v22: delivery, shipment tracking and period reports ---------- */
+const V22_KEY="vitrinyar_v22_shipping_v1";
+function v22Blank(){return {stores:{}}}
+function v22Read(){try{const x=JSON.parse(localStorage.getItem(V22_KEY)||"null");return x&&typeof x==="object"?{stores:x.stores||{}}:v22Blank()}catch(e){return v22Blank()}}
+function v22Write(x){try{localStorage.setItem(V22_KEY,JSON.stringify(x));return true}catch(e){alert("فضای ذخیره‌سازی کافی نیست؛ ابتدا پشتیبان تهیه کن.");return false}}
+function v22StoreKey(){return String(activeStore()?.id||"default")}
+function v22Config(){
+ const all=v22Read(),key=v22StoreKey();
+ if(!all.stores[key])all.stores[key]={methods:[
+  {id:"courier",name:"پیک شهری",fee:50000,eta:"۱ تا ۲ روز کاری",note:"محدوده شهر",active:true},
+  {id:"post",name:"پست",fee:35000,eta:"۳ تا ۵ روز کاری",note:"تحویل در نشانی ثبت‌شده",active:true},
+  {id:"pickup",name:"تحویل حضوری",fee:0,eta:"با هماهنگی فروشگاه",note:"تحویل از محل فروشگاه",active:true}
+ ]};
+ if(!Array.isArray(all.stores[key].methods))all.stores[key].methods=[];
+ v22Write(all);return all.stores[key];
+}
+function v22SaveConfig(cfg){const all=v22Read();all.stores[v22StoreKey()]=cfg;return v22Write(all)}
+function v22Money(n){return money(Math.max(0,Number(n)||0))}
+function v22AddMethod(){
+ const name=$("v22MethodName").value.trim(),fee=Number($("v22MethodFee").value),eta=$("v22MethodEta").value.trim(),note=$("v22MethodNote").value.trim();
+ if(name.length<2||!eta||!Number.isFinite(fee)||fee<0)return alert("نام روش، هزینه معتبر و زمان تحویل را وارد کن.");
+ const cfg=v22Config();cfg.methods.push({id:"ship-"+uid(),name,fee,eta,note,active:true});
+ if(v22SaveConfig(cfg)){["v22MethodName","v22MethodEta","v22MethodNote"].forEach(id=>$(id).value="");$("v22MethodFee").value="0";v22RenderShipping();alert("روش ارسال ذخیره شد.");}
+}
+function v22ToggleMethod(id){const cfg=v22Config(),m=cfg.methods.find(x=>x.id===id);if(!m)return;m.active=!m.active;if(v22SaveConfig(cfg))v22RenderShipping()}
+function v22DeleteMethod(id){const cfg=v22Config(),m=cfg.methods.find(x=>x.id===id);if(!m||!confirm("این روش ارسال حذف شود؟"))return;cfg.methods=cfg.methods.filter(x=>x.id!==id);if(v22SaveConfig(cfg))v22RenderShipping()}
+function v22RenderShipping(){
+ const cfg=v22Config(),orders=activeStore().orders||[],active=cfg.methods.filter(x=>x.active);
+ $("v22MethodCount").textContent=active.length.toLocaleString("fa-IR");
+ $("v22PreparingCount").textContent=orders.filter(o=>["در حال آماده‌سازی","آماده ارسال"].includes(o.status)).length.toLocaleString("fa-IR");
+ $("v22InTransitCount").textContent=orders.filter(o=>o.status==="ارسال شده").length.toLocaleString("fa-IR");
+ $("v22DeliveredCount").textContent=orders.filter(o=>o.status==="تحویل شده").length.toLocaleString("fa-IR");
+ $("v22MethodsTable").innerHTML=cfg.methods.length?`<table><thead><tr><th>روش</th><th>هزینه</th><th>زمان تقریبی</th><th>توضیحات</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${cfg.methods.map(m=>`<tr><td>${esc(m.name)}</td><td>${v22Money(m.fee)}</td><td>${esc(m.eta)}</td><td>${esc(m.note||"—")}</td><td>${m.active?"فعال":"غیرفعال"}</td><td><button class="small secondary" onclick="v22ToggleMethod('${esc(m.id)}')">${m.active?"غیرفعال‌سازی":"فعال‌سازی"}</button> <button class="small danger" onclick="v22DeleteMethod('${esc(m.id)}')">حذف</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز روش ارسالی ثبت نشده است.</div>';
+ const q=($("v22ShipmentSearch")?.value||"").trim().toLowerCase();
+ const filtered=orders.slice().reverse().filter(o=>[o.customer,o.id,o.trackingCode,o.checkoutGroup,o.phone].join(" ").toLowerCase().includes(q));
+ $("v22ShipmentsTable").innerHTML=filtered.length?`<table><thead><tr><th>مشتری / سفارش</th><th>روش ارسال</th><th>کد رهگیری</th><th>زمان تحویل</th><th>وضعیت</th><th>برگه بسته‌بندی</th></tr></thead><tbody>${filtered.map(o=>`<tr><td>${esc(o.customer)}<div class="muted">${esc(o.id)}</div></td><td>${esc(o.shippingMethodName||"ثبت نشده")}</td><td>${esc(o.trackingCode||"—")}</td><td>${esc(o.deliveryEta||"—")}</td><td>${esc(o.status||"در انتظار")}</td><td><button class="small secondary" onclick="v22PrintPackingSlip('${esc(o.id)}')">چاپ برگه</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">سفارشی برای نمایش وجود ندارد.</div>';
+}
+function v22PrintPackingSlip(id){
+ const o=activeStore().orders.find(x=>x.id===id);if(!o)return;
+ const safe=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const w=window.open("","_blank","width=800,height=700");if(!w)return alert("پنجره چاپ مسدود شده است.");
+ w.document.write(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>برگه آماده‌سازی ${safe(o.id)}</title><style>body{font-family:Tahoma;padding:30px;color:#17263b}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:22px 0}td,th{border:1px solid #ccc;padding:12px;text-align:right}.line{margin:13px 0}</style><h1>برگه آماده‌سازی و بسته‌بندی</h1><p>فروشگاه: ${safe(activeStore().settings?.name||"ویترین‌یار")}</p><p>شماره سفارش: ${safe(o.id)}</p><p>مشتری: ${safe(o.customer)}</p><p>تماس: ${safe(o.phone||"—")}</p><table><tr><th>محصول</th><th>تعداد</th><th>شناسه کالا</th></tr><tr><td>${safe(o.productName)}</td><td>${Number(o.quantity)||0}</td><td>${safe(o.productId||"—")}</td></tr></table><p>نشانی: ${safe(o.shippingAddress||"—")}</p><p>روش ارسال: ${safe(o.shippingMethodName||"ثبت نشده")}</p><p>کد رهگیری: ${safe(o.trackingCode||"—")}</p><p>یادداشت بسته‌بندی: __________________________________</p><button onclick="window.print()">چاپ</button><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+function v22PeriodReports(){
+ const orders=(activeStore().orders||[]).filter(o=>o.status!=="لغو شده"),now=new Date();
+ const sumSince=days=>orders.filter(o=>{const d=new Date(o.date);return !isNaN(d)&&d>=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(days-1))&&d<=now}).reduce((a,o)=>a+Number(o.total||0),0);
+ const countSince=days=>orders.filter(o=>{const d=new Date(o.date);return !isNaN(d)&&d>=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(days-1))&&d<=now}).length;
+ $("v22DailySales").textContent=v22Money(sumSince(1));$("v22DailyOrders").textContent=countSince(1).toLocaleString("fa-IR")+" سفارش";
+ $("v22WeeklySales").textContent=v22Money(sumSince(7));$("v22WeeklyOrders").textContent=countSince(7).toLocaleString("fa-IR")+" سفارش";
+ $("v22MonthlySales").textContent=v22Money(sumSince(30));$("v22MonthlyOrders").textContent=countSince(30).toLocaleString("fa-IR")+" سفارش";
+}
+function v22MethodById(id){return v22Config().methods.find(m=>m.id===id&&m.active)||v22Config().methods.find(m=>m.active)||null}
+function v22RenderCartShipping(){
+ const host=$("customerCartItems");if(!host)return;
+ const box=host.querySelector(".customer-checkout-box");if(!box)return;
+ const st=customerState(),cfg=v22Config(),methods=cfg.methods.filter(m=>m.active);
+ let selected=methods.find(m=>m.id===st.shippingMethodId)||methods[0]||null;
+ if(selected&&st.shippingMethodId!==selected.id){st.shippingMethodId=selected.id;saveCustomerState(st)}
+ const old=box.querySelector(".v22-shipping-choice");if(old)old.remove();
+ const section=document.createElement("div");section.className="v22-shipping-choice";
+ section.innerHTML=`<h4>روش تحویل سفارش</h4>${methods.length?`<div class="v22-choice-row"><div><select id="v22CustomerMethod">${methods.map(m=>`<option value="${esc(m.id)}" ${selected?.id===m.id?"selected":""}>${esc(m.name)} · ${v22Money(m.fee)}</option>`).join("")}</select><div id="v22CustomerEta" class="muted"></div></div><b id="v22CustomerFee"></b></div>`:'<p class="muted">در حال حاضر روش تحویل فعالی تعریف نشده است؛ مدیر باید از بخش ارسال یک روش فعال کند.</p>'}`;
+ const checkout=box.querySelector('button[onclick="checkoutCustomerCart()"]');if(checkout)box.insertBefore(section,checkout);else box.appendChild(section);
+ function refresh(){const method=v22MethodById($("v22CustomerMethod")?.value);if(!method)return;$("v22CustomerEta").textContent="زمان تقریبی: "+method.eta+(method.note?" · "+method.note:"");$("v22CustomerFee").textContent="هزینه: "+v22Money(method.fee);const subtotal=customerCartSubtotal(customerCartLines()),discount=customerCouponDiscount(customerState(),subtotal);const totalLine=box.querySelector(".customer-total-line.final b");if(totalLine)totalLine.textContent=v22Money(subtotal-discount+Number(method.fee||0));}
+ const select=$("v22CustomerMethod");if(select){select.addEventListener("change",()=>{const state=customerState();state.shippingMethodId=select.value;saveCustomerState(state);refresh()});refresh()}
+}
+const v22BaseRenderCustomerCart=renderCustomerCart;
+renderCustomerCart=function(){v22BaseRenderCustomerCart();v22RenderCartShipping()};
+function v22CheckoutCustomerCart(){
+ const st=customerState(),store=activeStore(),profile=st.profile||{},lines=customerCartLines();if(!lines.length)return;
+ if(!profile.fullName||!profile.phone||!profile.address){alert("برای ثبت سفارش، نام، شماره تماس و نشانی تحویل را در بخش حساب من تکمیل کن.");showCustomerPage("profile");return}
+ for(const {line,p} of lines){if(!p||Number(line.qty)<1||Number(line.qty)>Number(p.stock))return alert("موجودی یکی از محصولات تغییر کرده است. سبد خرید را بررسی کن.")}
+ const cfg=v22Config(),method=cfg.methods.find(m=>m.id===st.shippingMethodId&&m.active)||cfg.methods.find(m=>m.active);
+ if(!method)return alert("روش تحویل فعالی وجود ندارد؛ مدیر فروشگاه باید ابتدا روش ارسال را فعال کند.");
+ const subtotal=customerCartSubtotal(lines),couponCode=String(st.couponCode||"").trim(),coupon=couponCode?findCoupon(couponCode):null;
+ if(couponCode&&!coupon)return alert("کد تخفیف دیگر فعال نیست؛ آن را حذف یا اصلاح کن.");
+ if(coupon&&subtotal<Number(coupon.min||0))return alert("مبلغ سبد خرید به حداقل لازم برای این کد تخفیف نمی‌رسد.");
+ const discount=coupon?customerCouponDiscount(st,subtotal):0,fee=Math.max(0,Number(method.fee)||0),total=subtotal-discount+fee;
+ if(!confirm("ثبت سفارش با احتساب هزینه ارسال "+v22Money(fee)+" و مبلغ نهایی "+v22Money(total)+" انجام شود؟"))return;
+ const groupId="VYG-"+Date.now().toString(36).toUpperCase(),tracking="VY-"+Math.random().toString(36).slice(2,8).toUpperCase(),now=new Date().toISOString();let remainingDiscount=discount;
+ lines.forEach(({line,p},index)=>{
+  const amount=finalPrice(p)*line.qty,share=index===lines.length-1?remainingDiscount:Math.min(remainingDiscount,Math.round(discount*amount/(subtotal||1)));remainingDiscount-=share;p.stock-=line.qty;
+  const shippingPart=index===0?fee:0;
+  store.orders.push({id:uid(),checkoutGroup:groupId,trackingCode:tracking,shippingMethodId:method.id,shippingMethodName:method.name,shippingFee:shippingPart,deliveryEta:method.eta,shippingNote:method.note||"",customer:profile.fullName||currentAccount.username,customerAccount:currentAccount.username,phone:profile.phone||"",shippingAddress:profile.address||"",city:profile.city||"",email:profile.email||"",productId:p.id,productName:p.name,quantity:line.qty,unitPrice:finalPrice(p),subtotal:amount,discount:share,couponCode:coupon?.code||"",total:amount-share+shippingPart,status:"در انتظار",statusHistory:[{status:"در انتظار",at:now}],date:now});
+ });
+ st.cart=[];st.couponCode="";saveCustomerState(st);saveData();alert("سفارش با موفقیت ثبت شد. کد پیگیری سفارش: "+groupId+" · کد رهگیری ارسال: "+tracking);showCustomerPage("orders");
+}
+checkoutCustomerCart=v22CheckoutCustomerCart;
+const v22BaseChangeOrderStatus=changeOrderStatus;
+changeOrderStatus=function(id,status){
+ const s=activeStore(),o=s.orders.find(x=>x.id===id),before=o?.status;
+ v22BaseChangeOrderStatus(id,status);
+ if(o&&before!==status){o.statusHistory=Array.isArray(o.statusHistory)?o.statusHistory:[];o.statusHistory.push({status,at:new Date().toISOString()});if(status==="ارسال شده"&&!o.trackingCode)o.trackingCode="VY-"+Math.random().toString(36).slice(2,8).toUpperCase();saveData();if(currentAccount?.accountType==="customer")showCustomerPage("orders");}
+};
+const v22BaseOrdersTable=ordersTable;
+ordersTable=function(items,actions=true){
+ if(!actions)return v22BaseOrdersTable(items,false);
+ return `<table><thead><tr><th>مشتری</th><th>محصول</th><th>تعداد</th><th>مبلغ</th><th>ارسال / رهگیری</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${items.map(o=>`<tr><td>${esc(o.customer)}${o.phone?`<div class="muted">${esc(o.phone)}</div>`:""}<div class="invoice-action-wrap"><button type="button" class="small secondary invoice-action" onclick="printOrderInvoice('${esc(o.id)}')">چاپ فاکتور</button></div></td><td>${esc(o.productName)}</td><td>${Number(o.quantity)||0}</td><td>${money(o.total)}</td><td><span class="v22-method-badge">${esc(o.shippingMethodName||"بدون روش ثبت‌شده")}</span><div class="muted">${esc(o.trackingCode||"کد رهگیری ثبت نشده")}</div><div class="muted">${esc(o.deliveryEta||"")}</div></td><td>${esc(o.status)}</td><td><select aria-label="وضعیت سفارش" onchange="changeOrderStatus('${esc(o.id)}',this.value)">${["در انتظار","در حال آماده‌سازی","آماده ارسال","ارسال شده","تحویل شده","لغو شده"].map(x=>`<option ${o.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="small secondary" onclick="v22PrintPackingSlip('${esc(o.id)}')">برگه بسته‌بندی</button><button class="small danger" onclick="deleteOrder('${esc(o.id)}')">حذف</button></td></tr>`).join("")}</tbody></table>`;
+};
+const v22BaseRenderCustomerOrders=renderCustomerOrders;
+renderCustomerOrders=function(){
+ v22BaseRenderCustomerOrders();
+ const host=$("customerOrdersList"),own=customerOrders();if(!host)return;
+ host.querySelectorAll(".customer-order-card").forEach((card,index)=>{
+  const o=own[index];if(!o||card.querySelector("[data-v22-track]"))return;
+  const stage=["در انتظار","در حال آماده‌سازی","آماده ارسال","ارسال شده","تحویل شده"],pos=stage.indexOf(o.status),done=o.status==="لغو شده"?0:Math.max(1,pos+1);
+  const div=document.createElement("div");div.dataset.v22Track="1";div.className="v22-tracking";
+  div.innerHTML=`<b>پیگیری ارسال</b><div>روش تحویل: ${esc(o.shippingMethodName||"در انتظار تعیین")} · هزینه: ${v22Money(o.shippingFee||0)}</div><div>زمان تقریبی: ${esc(o.deliveryEta||"پس از هماهنگی فروشگاه")}</div><div>کد رهگیری: <b>${esc(o.trackingCode||"پس از آماده‌سازی ثبت می‌شود")}</b></div>${o.status==="لغو شده"?"<p>این سفارش لغو شده است.</p>":`<div class="v22-tracking-steps">${stage.map((x,i)=>`<i class="${i<done?"done":""}" title="${x}"></i>`).join("")}</div><small>${esc(o.status||"در انتظار")}</small>`}`;
+  card.appendChild(div);
+ });
+};
+const v22BaseRenderReports=renderReports;
+renderReports=function(){v22BaseRenderReports();v22PeriodReports()};
+const v22BaseShowPage=showPage;
+showPage=function(page){v22BaseShowPage(page);if(page==="shipping"){$("pageTitle").textContent="ارسال و مرسوله‌ها";v22RenderShipping()}if(page==="reports")v22PeriodReports()};
+const v22BaseRefreshHeader=refreshHeader;
+refreshHeader=function(){v22BaseRefreshHeader();};
+const v22BaseSwitchStore=switchStore;
+switchStore=function(id){v22BaseSwitchStore(id);};
+document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.page==="shipping")b.addEventListener("click",()=>v22RenderShipping())});
+</script>
+
 </body>
 </html>
