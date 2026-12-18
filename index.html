@@ -282,7 +282,7 @@ img,video,canvas,svg{max-width:100%;}
 
 <div id="appRoot" class="app">
 <aside class="sidebar">
-  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v24</small></div>
+  <div class="logo">Vitrin<span>Yar</span> AI <small style="font-size:10px;color:#aaa">v25</small></div>
   <div class="nav-title">مدیریت فروشگاه</div>
   <div class="nav">
     <button class="active" data-page="dashboard">▦ داشبورد</button>
@@ -1632,6 +1632,71 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7180ed;box-sh
  const baseShow=window.showPage;window.showPage=function(page){baseShow(page);if(page==='finance')v24RenderFinance()};
  const baseCustomer=window.showCustomerPage;window.showCustomerPage=function(page){baseCustomer(page);if(page==='billing')v24ShowBilling()};
  document.addEventListener('DOMContentLoaded',v24Install);if(document.readyState!=='loading')v24Install();
+})();
+</script>
+
+<script>
+/* VitrinYar v25 · Returns & Refund Requests (local demo) */
+(function(){
+ const V25_KEY='vitrinyar_v25_returns_v1';
+ const $25=id=>document.getElementById(id);
+ const key25=()=>String(activeStore()?.id||'default');
+ function read25(){try{const x=JSON.parse(localStorage.getItem(V25_KEY)||'{}');return x&&typeof x==='object'?x:{}}catch(e){return {}}}
+ function rows25(){const all=read25(),k=key25();if(!Array.isArray(all[k]))all[k]=[];return all[k]}
+ function write25(rows){const all=read25();all[key25()]=rows;try{localStorage.setItem(V25_KEY,JSON.stringify(all));return true}catch(e){alert('فضای ذخیره‌سازی مرورگر کافی نیست؛ درخواست ذخیره نشد.');return false}}
+ function safe25(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function stateLabel25(v){return ({new:'جدید',review:'در حال بررسی',approved:'تأیید مرجوعی',rejected:'رد درخواست',received:'کالا دریافت شد',refunded:'بازپرداخت ثبت شد'})[v]||'جدید'}
+ function install25(){
+  const nav=document.querySelector('.nav');
+  if(nav&&!nav.querySelector('[data-page="returns"]')){const b=document.createElement('button');b.dataset.page='returns';b.textContent='↩ مرجوعی و بازپرداخت';b.addEventListener('click',()=>showPage('returns'));const a=nav.querySelector('[data-page="orders"]');if(a)a.after(b);else nav.appendChild(b)}
+  const main=document.querySelector('.main');
+  if(main&&!$25('page-returns')){const sec=document.createElement('section');sec.id='page-returns';sec.className='page';sec.innerHTML=`
+   <div class="v24-hero"><span class="v24-kicker">VITRINYAR · AFTER-SALES CARE</span><h2>مرکز مرجوعی و بازپرداخت</h2><p>درخواست‌های مشتریان را بررسی کن و مراحل رسیدگی را ثبت کن. این گردش‌کار در این نسخه آزمایشی و محلی است.</p></div>
+   <div class="v24-grid"><article class="v24-kpi"><span>کل درخواست‌ها</span><strong id="v25ReturnTotal">۰</strong><small>همه درخواست‌های این فروشگاه</small></article><article class="v24-kpi"><span>در انتظار بررسی</span><strong id="v25ReturnPending">۰</strong><small>درخواست‌های جدید و در حال بررسی</small></article><article class="v24-kpi"><span>تأییدشده</span><strong id="v25ReturnApproved">۰</strong><small>مرجوعی‌های تأییدشده</small></article><article class="v24-kpi"><span>بازپرداخت ثبت‌شده</span><strong id="v25ReturnRefunded">۰</strong><small>ثبت وضعیت، نه انتقال وجه واقعی</small></article></div>
+   <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3>درخواست‌های مرجوعی</h3><input id="v25ReturnSearch" placeholder="جست‌وجوی مشتری، سفارش یا محصول" style="max-width:320px" oninput="v25RenderReturns()"></div><div id="v25ReturnsTable"></div></div>
+   <div class="v24-info-note">ثبت «بازپرداخت» در این صفحه فقط تغییر وضعیت داخلی است؛ هیچ پولی جابه‌جا نمی‌شود و به بانک یا درگاه پرداخت متصل نیست.</div>`;main.appendChild(sec)}
+  const cnav=document.querySelector('.customer-nav');
+  if(cnav&&!cnav.querySelector('[data-cpage="returns"]')){const b=document.createElement('button');b.dataset.cpage='returns';b.textContent='↩ مرجوعی‌های من';b.addEventListener('click',()=>showCustomerPage('returns'));const a=cnav.querySelector('[data-cpage="orders"]');if(a)a.after(b);else cnav.appendChild(b)}
+  const cwrap=document.querySelector('.customer-wrap');
+  if(cwrap&&!$25('customer-returns-page')){const sec=document.createElement('section');sec.id='customer-returns-page';sec.className='customer-page hidden';sec.innerHTML='<div class="customer-section-heading"><div><h2>درخواست‌های مرجوعی من</h2><p>درخواست‌های ثبت‌شده و آخرین وضعیت رسیدگی.</p></div></div><div id="v25CustomerReturns"></div><div class="v24-info-note">درخواست فقط برای سفارش تحویل‌شده فعال است. این نسخه آزمایشی جایگزین قوانین رسمی مرجوعی فروشگاه نیست.</div>';cwrap.appendChild(sec)}
+ }
+ window.v25RequestReturn=function(orderId){
+  if(currentAccount?.accountType!=='customer')return;
+  const order=customerOrders().find(o=>String(o.id)===String(orderId));if(!order)return alert('سفارش پیدا نشد.');
+  if(order.status!=='تحویل شده')return alert('درخواست مرجوعی فقط برای سفارش تحویل‌شده فعال است.');
+  const list=rows25();if(list.some(r=>String(r.orderId)===String(order.id)&&r.username===currentAccount.username))return alert('برای این سفارش قبلاً درخواست ثبت شده است.');
+  const reason=prompt('دلیل درخواست مرجوعی را کوتاه بنویس:');if(reason===null)return;if(reason.trim().length<5)return alert('لطفاً دلیل را حداقل در ۵ نویسه بنویس.');
+  list.unshift({id:'RET-'+Date.now().toString(36).toUpperCase(),orderId:String(order.id),username:currentAccount.username,customer:order.customer||currentAccount.username,productName:order.productName||'محصول',quantity:Number(order.quantity)||1,amount:Number(order.total)||0,reason:reason.trim(),status:'new',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),history:[{status:'new',date:new Date().toISOString(),note:'درخواست توسط مشتری ثبت شد.'}]});
+  if(write25(list)){renderCustomerOrders();v25RenderCustomerReturns();alert('درخواست مرجوعی ثبت شد و برای بررسی مدیر در پنل قرار گرفت.');}
+ };
+ window.v25SetReturnStatus=function(id,status){
+  const allowed=['review','approved','rejected','received','refunded'];if(!allowed.includes(status))return;
+  const list=rows25(),r=list.find(x=>x.id===id);if(!r)return;
+  const note=prompt('یادداشت مدیر برای ثبت در سابقه (اختیاری):','');if(note===null)return;
+  r.status=status;r.updatedAt=new Date().toISOString();r.history=Array.isArray(r.history)?r.history:[];r.history.push({status,date:r.updatedAt,note:note.trim()});
+  if(write25(list))v25RenderReturns();
+ };
+ window.v25RenderReturns=function(){
+  const list=rows25(),q=($25('v25ReturnSearch')?.value||'').trim().toLowerCase();
+  const count=(...ss)=>list.filter(r=>ss.includes(r.status)).length;
+  const put=(id,v)=>{if($25(id))$25(id).textContent=Number(v).toLocaleString('fa-IR')};
+  put('v25ReturnTotal',list.length);put('v25ReturnPending',count('new','review'));put('v25ReturnApproved',count('approved','received'));put('v25ReturnRefunded',count('refunded'));
+  const filtered=list.filter(r=>[r.customer,r.username,r.orderId,r.productName,r.id].join(' ').toLowerCase().includes(q));
+  const host=$25('v25ReturnsTable');if(!host)return;
+  host.innerHTML=filtered.length?`<div class="table-wrap"><table><thead><tr><th>شناسه درخواست</th><th>مشتری / سفارش</th><th>محصول</th><th>مبلغ سفارش</th><th>دلیل</th><th>وضعیت</th><th>به‌روزرسانی وضعیت</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${safe25(r.id)}<div class="muted">${r.createdAt?new Date(r.createdAt).toLocaleDateString('fa-IR'):''}</div></td><td>${safe25(r.customer)}<div class="muted">${safe25(r.username)} · ${safe25(r.orderId)}</div></td><td>${safe25(r.productName)} · ${Number(r.quantity)||1}</td><td>${money(r.amount)}</td><td>${safe25(r.reason)}</td><td><b>${stateLabel25(r.status)}</b><div class="muted">${(r.history||[]).length} رویداد</div></td><td><select aria-label="وضعیت درخواست" onchange="v25SetReturnStatus('${safe25(r.id)}',this.value)"><option value="">انتخاب وضعیت</option><option value="review">در حال بررسی</option><option value="approved">تأیید مرجوعی</option><option value="rejected">رد درخواست</option><option value="received">کالا دریافت شد</option><option value="refunded">بازپرداخت ثبت شد</option></select></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">درخواستی مطابق جست‌وجو پیدا نشد.</div>';
+ };
+ window.v25RenderCustomerReturns=function(){
+  if(currentAccount?.accountType!=='customer')return;
+  const own=rows25().filter(r=>r.username===currentAccount.username),host=$25('v25CustomerReturns');if(!host)return;
+  host.innerHTML=own.length?own.map(r=>`<article class="customer-order-card"><div class="customer-order-top"><b>${safe25(r.productName)}</b><span class="customer-status">${stateLabel25(r.status)}</span></div><div class="muted">درخواست ${safe25(r.id)} · سفارش ${safe25(r.orderId)}</div><p>دلیل: ${safe25(r.reason)}</p><div class="muted">آخرین تغییر: ${r.updatedAt?new Date(r.updatedAt).toLocaleString('fa-IR'):'—'}</div><details style="margin-top:10px"><summary>مشاهده تاریخچه رسیدگی</summary>${(r.history||[]).map(h=>`<div class="customer-order-meta">${stateLabel25(h.status)} · ${h.date?new Date(h.date).toLocaleString('fa-IR'):''}${h.note?' — '+safe25(h.note):''}</div>`).join('')}</details></article>`).join(''):'<div class="empty">هنوز درخواست مرجوعی ثبت نکرده‌ای.</div>';
+ };
+ const baseOrders=window.renderCustomerOrders;
+ window.renderCustomerOrders=function(){baseOrders();if(currentAccount?.accountType!=='customer')return;const cards=document.querySelectorAll('#customerOrdersList .customer-order-card'),orders=customerOrders();cards.forEach((card,i)=>{const o=orders[i];if(!o)return;const existing=rows25().find(r=>String(r.orderId)===String(o.id)&&r.username===currentAccount.username);const area=document.createElement('div');area.className='customer-order-meta';if(existing){area.textContent='درخواست مرجوعی: '+stateLabel25(existing.status)}else if(o.status==='تحویل شده'){const b=document.createElement('button');b.className='small secondary';b.textContent='درخواست مرجوعی';b.addEventListener('click',()=>v25RequestReturn(o.id));area.appendChild(b)}if(area.childNodes.length)card.appendChild(area)});};
+ const baseCustomerPage=window.showCustomerPage;
+ window.showCustomerPage=function(page){baseCustomerPage(page);if(page==='returns')v25RenderCustomerReturns()};
+ const baseShowPage=window.showPage;
+ window.showPage=function(page){baseShowPage(page);if(page==='returns')v25RenderReturns()};
+ document.addEventListener('DOMContentLoaded',install25);if(document.readyState!=='loading')install25();
 })();
 </script>
 
